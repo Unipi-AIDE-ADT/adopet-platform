@@ -4,6 +4,9 @@ spring:
   data:
     redis:
       host: ${REDIS_HOST:localhost}
+      password: ${REDIS_PASSWORD}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:0}
   neo4j:
     uri: ${NEO4J_URI:bolt://localhost:7687}
     authentication:

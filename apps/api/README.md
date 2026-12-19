@@ -11,6 +11,24 @@ The Spring Boot backend of Adopet. It exposes the REST API used by the adopter a
 - **Recommendations:** Neo4j queries for "Also liked", "For you" and overlooked animals.
 - **Consistency:** MongoDB is the main copy of the data; every change the graph or caches depend on is also written to Neo4j or invalidated in Redis.
 
+## Code organization
+
+Layered architecture: `controller` → `service` → `dao` → database.
+
+- **controller:** REST endpoints, grouped into public, `staff/` and `admin/`.
+- **service:** business logic; interfaces, with implementations in `service/impl` and business exceptions in `service/exception`.
+- **dao:** data access (DAO pattern). One interface per data type, implemented in `dao/mongodb`, `dao/redis`, `dao/neo4j`, `dao/minio` and `dao/json`.
+- **model:** documents, the classes embedded in them (`model/embedded`) and enums (`model/enums`).
+- **dto / mapper:** request and response objects, and the conversion between them and the model.
+- **sync, config, security, util:** Neo4j outbox, framework setup, signed-in user, helpers.
+
+## Business modeling
+
+- **Aggregates as documents:** each MongoDB document holds the data that changes together (an animal with its stays and medical records, an application with its household copy and status history).
+- **Inheritance:** `User` is abstract, with `Adopter`, `ShelterAdmin` and `SuperAdmin`, all stored in the `users` collection.
+- **Anemic model:** model classes hold data; rules live in the services.
+- **Read models:** MongoDB is the main copy; Neo4j and Redis are kept up to date from it (transactional outbox for Neo4j, cache invalidation for Redis).
+
 ## Tech stack
 
 - Java, Spring Boot

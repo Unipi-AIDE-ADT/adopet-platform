@@ -1,0 +1,4 @@
+package org.unipi.adopet.dto.response;
+
+public record FitCheckResponse() {
+}

@@ -2,7 +2,7 @@
 
 Adopet connects people who want to adopt a pet with the animal shelters that look after them. Adopters describe their home and routine, see a personal match % for every animal, get recommendations, save and compare animals, and apply online. Shelter staff manage their animals' records and medical history, review applications and follow their shelter's activity on a dashboard. A super admin manages shelters, users and roles.
 
-The project is developed for the Large-Scale and Multi-Structured Databases course (University of Pisa). It combines three NoSQL databases, each used for what it does best:
+Adopet uses three databases:
 
 | Database | Role |
 |---|---|
@@ -19,7 +19,7 @@ The project is developed for the Large-Scale and Multi-Structured Databases cour
 | [`data-pipeline/`](data-pipeline/) | Collection, cleaning and enrichment of the dataset, and its import |
 | [`db/`](db/) | Database schemas, indexes, constraints, queries and seed data |
 | [`infra/`](infra/) | Local and production infrastructure: containers, replica set, deployment |
-| [`docs/`](docs/) | Design document, diagrams, manuals and presentation |
+| [`docs/`](docs/) | Design document, diagrams and user manual |
 
 ## Tech stack
 

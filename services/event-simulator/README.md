@@ -1,12 +1,12 @@
 # Event simulator
 
-After the historical dataset is loaded once, the event simulator keeps Adopet receiving new data, as a real platform would. Every 10 minutes it sends about 40 events:
+The event simulator keeps new data flowing into Adopet after the initial dataset is loaded. Every 10 minutes it sends about 40 events:
 
 - animal intakes and outcomes, replayed from the real shelter records
 - new adoption applications from generated adopters
 - new favourites (adopters saving animals)
 
-Events go through the [Adopet API](../../apps/api/), not straight into the databases, so MongoDB, Redis and Neo4j are all updated exactly as they would be by real users. This is what the dataset description calls the velocity of the data.
+Events are sent through the [Adopet API](../../apps/api/), so MongoDB, Redis and Neo4j are updated the same way as for real users.
 
 ## Tech stack
 

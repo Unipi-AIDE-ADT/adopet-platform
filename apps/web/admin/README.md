@@ -13,7 +13,6 @@ Built on [Vue Vben Admin](https://github.com/vbenjs/vue-vben-admin) v5 (MIT), us
 - Element Plus components
 - Pinia for state management
 - Vite for development and builds, pnpm workspace
-- Data comes from the [Adopet API](../../api/)
 
 ## Folder structure
 

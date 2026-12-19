@@ -1,6 +1,6 @@
 # Databases
 
-Everything that defines Adopet's three databases, kept separate from the application code so the data design can be reviewed on its own.
+Definitions for Adopet's three databases.
 
 | Database | What is defined here |
 |---|---|

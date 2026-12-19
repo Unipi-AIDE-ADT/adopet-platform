@@ -1,6 +1,6 @@
 # Adopet API
 
-The Spring Boot backend of Adopet. It exposes the REST API used by the adopter and admin web apps, and it is the only component that reads and writes the databases.
+The Spring Boot backend of Adopet. It exposes the REST API used by the adopter and admin web apps.
 
 ## Responsibilities
 
@@ -17,7 +17,7 @@ Layered architecture: `controller` → `service` → `repository` → database.
 
 - **controller:** REST endpoints, grouped into public, `staff/` and `admin/`.
 - **service:** business logic; interfaces, with implementations in `service/impl` and business exceptions in `service/exception`.
-- **repository:** data access. Spring Data repositories for MongoDB (`repository/mongodb`) and Neo4j (`repository/neo4j`);  Redis (`repository/redis`), MinIO photos (`repository/storage`) and the breed list.
+- **repository:** data access. Spring Data repositories for MongoDB (`repository/mongodb`) and Neo4j (`repository/neo4j`); Redis (`repository/redis`), MinIO photos (`repository/storage`) and the breed list.
 - **model:** documents, the classes embedded in them (`model/embedded`), enums (`model/enums`) and Neo4j nodes and relationships (`model/graph`).
 - **dto / mapper:** request and response objects, and the conversion between them and the model.
 - **sync, config, security, util:** Neo4j outbox, framework setup, signed-in user, helpers.

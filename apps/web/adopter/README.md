@@ -120,7 +120,7 @@ apps/web/adopter/
     │
     └── assets/
         ├── styles/
-        │   ├── tokens.css          colours, radius, shadow, fonts from the mock-up
+        │   ├── tokens.css          colours, radius, shadow, fonts
         │   ├── base.css            reset and typography
         │   ├── layout.css          page width, grid, sections
         │   └── main.css            imports the three above
@@ -129,7 +129,7 @@ apps/web/adopter/
 
 ## API layer
 
-Views and store actions never call axios directly. They go through one module per backend area:
+Views and store actions call the API through one module per backend area:
 
 ```
 view / store action  →  api/animals.js  →  shared/utils/http.js (+ interceptors.js)  →  Adopet API
@@ -142,7 +142,7 @@ view / store action  →  api/animals.js  →  shared/utils/http.js (+ intercept
 
 ## Conventions
 
-- Each page is `views/<name>/index.vue` and declares its own name, e.g. `defineOptions({ name: 'DiscoverView' })`, so it is recognisable in Vue DevTools and error messages.
+- Each page is `views/<name>/index.vue` and declares its own name, e.g. `defineOptions({ name: 'DiscoverView' })`.
 - A component used by one page lives in that page's `components/` folder; once a second page needs it, it moves to `shared/components/`.
 - Wizard steps are prefixed with their wizard (`Profile…Step`, `Application…Step`).
 - "Favorites" is the name in code (view, store, API, backend); users see it as "Saved".
@@ -154,4 +154,4 @@ view / store action  →  api/animals.js  →  shared/utils/http.js (+ intercept
 - Vue 3
 - Vuex for state management (signed-in user, profile, saved animals)
 - Vite for development and builds
-- Data comes from the [Adopet API](../../api/)
+- axios for API calls

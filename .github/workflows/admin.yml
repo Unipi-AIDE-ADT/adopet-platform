@@ -1,0 +1,38 @@
+name: Admin console
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['apps/web/admin/**', '.github/workflows/admin.yml']
+  push:
+    branches: [main]
+    paths: ['apps/web/admin/**', '.github/workflows/admin.yml']
+
+concurrency:
+  group: admin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web/admin
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/web/admin/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/web/admin/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Create .env from the example
+        run: cp apps/web-ele/.env.example apps/web-ele/.env
+      - name: Type-check
+        run: pnpm -F @vben/web-ele run typecheck
+      - name: Build
+        run: pnpm build:ele

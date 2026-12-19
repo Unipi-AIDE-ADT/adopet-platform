@@ -21,8 +21,7 @@ Built on [Vue Vben Admin](https://github.com/vbenjs/vue-vben-admin) v5 (MIT), us
 apps/web/admin/
 ├── apps/
 │   └── web-ele/                the Adopet console (the only app we work in)
-│       ├── .env                app title, namespace, port 5777
-│       ├── .env.development    API at /api, mock server off
+│       ├── .env.example        settings to copy into .env: title, port 5777, API at /api
 │       ├── vite.config.ts      /api proxy to the Spring Boot API (localhost:8080)
 │       └── src/
 │           ├── api/            calls to the Adopet API
@@ -65,6 +64,7 @@ Only `apps/web-ele` holds Adopet code; `packages/`, `internal/` and `scripts/` c
 Vben pins pnpm 11, so run it through npx:
 
 ```
+copy apps\web-ele\.env.example apps\web-ele\.env
 npx pnpm@11.16.0 install
 npx pnpm@11.16.0 dev:ele
 ```

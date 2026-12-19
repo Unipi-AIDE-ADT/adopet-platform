@@ -13,12 +13,12 @@ The Spring Boot backend of Adopet. It exposes the REST API used by the adopter a
 
 ## Code organization
 
-Layered architecture: `controller` → `service` → `dao` → database.
+Layered architecture: `controller` → `service` → `repository` → database.
 
 - **controller:** REST endpoints, grouped into public, `staff/` and `admin/`.
 - **service:** business logic; interfaces, with implementations in `service/impl` and business exceptions in `service/exception`.
-- **dao:** data access (DAO pattern). One interface per data type, implemented in `dao/mongodb`, `dao/redis`, `dao/neo4j`, `dao/minio` and `dao/json`.
-- **model:** documents, the classes embedded in them (`model/embedded`) and enums (`model/enums`).
+- **repository:** data access. Spring Data repositories for MongoDB (`repository/mongodb`) and Neo4j (`repository/neo4j`);  Redis (`repository/redis`), MinIO photos (`repository/storage`) and the breed list.
+- **model:** documents, the classes embedded in them (`model/embedded`), enums (`model/enums`) and Neo4j nodes and relationships (`model/graph`).
 - **dto / mapper:** request and response objects, and the conversion between them and the model.
 - **sync, config, security, util:** Neo4j outbox, framework setup, signed-in user, helpers.
 
@@ -32,6 +32,6 @@ Layered architecture: `controller` → `service` → `dao` → database.
 ## Tech stack
 
 - Java, Spring Boot
-- Spring Data MongoDB, Spring Data Redis, Neo4j Java driver
+- Spring Data MongoDB, Spring Data Neo4j, Spring Data Redis
 - MinIO client for animal photos
 - OpenAPI (Swagger) for API documentation

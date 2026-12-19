@@ -1,9 +1,6 @@
-------------------------------------------
-
-Environment variables and secrets
-
-------------------------------------------
-
+# ------------------------------------------
+# Environment variables and secrets
+# ------------------------------------------
 .env
 .env.*
 !.env.example
@@ -15,21 +12,15 @@ Environment variables and secrets
 secrets/
 credentials/
 
-------------------------------------------
-
-Node.js dependencies
-
-------------------------------------------
-
+# ------------------------------------------
+# Node.js dependencies
+# ------------------------------------------
 node_modules/
 bower_components/
 
-------------------------------------------
-
-Vue / Vite build outputs
-
-------------------------------------------
-
+# ------------------------------------------
+# Vue / Vite build outputs
+# ------------------------------------------
 dist/
 coverage/
 *.tsbuildinfo
@@ -37,40 +28,82 @@ coverage/
 .stylelintcache
 .vite/
 
-------------------------------------------
-
-Maven / Spring Boot
-
-------------------------------------------
-
+# ------------------------------------------
+# Maven / Spring Boot
+# ------------------------------------------
 target/
-.mvn/wrapper/maven-wrapper.jar
 *.class
 *.jar
 *.war
-.ear
-.hprof
-hs_err_pid
-replay_pid
+*.ear
+*.hprof
+hs_err_pid*
+replay_pid*
 
-------------------------------------------
+# ------------------------------------------
+# Python (data pipeline, event simulator)
+# ------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
 
-Logs
+# ------------------------------------------
+# Dataset files (only the scripts are committed)
+# ------------------------------------------
+/data-pipeline/data/
 
-------------------------------------------
+# ------------------------------------------
+# Local database and storage data
+# (anchored with a leading / so source folders such as a Java
+#  package named "data" or "storage" are not ignored)
+# ------------------------------------------
+/data/
+/database-data/
+/db-data/
+/mongodb-data/
+/redis-data/
+/neo4j-data/
+/minio-data/
+*.sqlite
+*.sqlite3
+*.db
 
-.log
+# ------------------------------------------
+# Docker local files
+# ------------------------------------------
+docker-compose.override.yml
+
+# ------------------------------------------
+# Uploaded files and temporary storage
+# ------------------------------------------
+/uploads/
+/storage/
+tmp/
+temp/
+
+# ------------------------------------------
+# Logs
+# ------------------------------------------
+*.log
 logs/
-npm-debug.log
+npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
-------------------------------------------
+# ------------------------------------------
+# Test reports
+# ------------------------------------------
+test-results/
+playwright-report/
+.nyc_output/
 
-IDEs and editors
-
-------------------------------------------
-
+# ------------------------------------------
+# IDEs and editors
+# ------------------------------------------
 .idea/
 .vscode/
 *.iml
@@ -78,67 +111,16 @@ IDEs and editors
 .classpath
 .settings/
 
-------------------------------------------
-
-Database local data
-
-------------------------------------------
-
-data/
-database-data/
-db-data/
-mongodb-data/
-redis-data/
-neo4j-data/
-*.sqlite
-*.sqlite3
-*.db
-
-------------------------------------------
-
-Docker local files
-
-------------------------------------------
-
-docker-compose.override.yml
-
-------------------------------------------
-
-Uploaded files and temporary storage
-
-------------------------------------------
-
-uploads/
-storage/
-tmp/
-temp/
-
-------------------------------------------
-
-Test reports
-
-------------------------------------------
-
-test-results/
-playwright-report/
-.nyc_output/
-
-------------------------------------------
-
-Operating systems
-
-------------------------------------------
-
+# ------------------------------------------
+# Operating systems
+# ------------------------------------------
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-------------------------------------------
-
-Temporary files
-
-------------------------------------------
-
+# ------------------------------------------
+# Temporary files
+# ------------------------------------------
 *.swp
 *.swo
 *~

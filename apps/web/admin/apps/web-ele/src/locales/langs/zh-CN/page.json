@@ -1,0 +1,38 @@
+{
+  "auth": {
+    "login": "登录",
+    "profile": "个人中心",
+    "email": "邮箱",
+    "emailTip": "请输入有效的邮箱地址",
+    "pageTitle": "Adopet 管理后台",
+    "pageDesc": "面向收容所工作人员和管理员"
+  },
+  "profile": {
+    "basic": "账户",
+    "password": "修改密码",
+    "name": "姓名"
+  },
+  "dashboard": {
+    "title": "仪表盘"
+  },
+  "animals": {
+    "title": "动物",
+    "detail": "动物详情"
+  },
+  "applications": {
+    "title": "领养申请",
+    "detail": "申请审核"
+  },
+  "myShelter": {
+    "title": "我的收容所"
+  },
+  "analytics": {
+    "title": "数据分析"
+  },
+  "shelters": {
+    "title": "收容所"
+  },
+  "users": {
+    "title": "用户与角色"
+  }
+}

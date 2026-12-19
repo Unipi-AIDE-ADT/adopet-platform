@@ -24,7 +24,7 @@ The project is developed for the Large-Scale and Multi-Structured Databases cour
 ## Tech stack
 
 - **Backend:** Java, Spring Boot
-- **Frontend:** Vue 3, Vuex, Vite (separate adopter and admin apps)
+- **Frontend:** Vue 3 and Vite; adopter app with Vuex, admin console built on Vue Vben Admin (Element Plus, Pinia)
 - **Data pipeline and event simulator:** Python
 - **Databases:** MongoDB, Redis, Neo4j
 - **Object storage:** MinIO (animal photos)

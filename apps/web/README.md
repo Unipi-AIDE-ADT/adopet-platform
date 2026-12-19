@@ -1,14 +1,8 @@
 # Web apps
 
-The two Adopet frontends. They are separate apps because they serve different users and are deployed independently, but they share the same stack and both call the [Adopet API](../api/).
+The two Adopet frontends. They are separate apps because they serve different users and are deployed independently. Both are Vue 3 apps built with Vite and call the [Adopet API](../api/).
 
-| App | Users |
-|---|---|
-| [`adopter/`](adopter/) | Guests and adopters |
-| [`admin/`](admin/) | Shelter staff and the super admin |
-
-## Tech stack
-
-- Vue 3
-- Vuex for state management
-- Vite for development and builds
+| App | Users | Stack |
+|---|---|---|
+| [`adopter/`](adopter/) | Guests and adopters | Vue 3, Vuex, axios, styles from the mock-up; npm |
+| [`admin/`](admin/) | Shelter staff and the super admin | Vue Vben Admin (Element Plus), TypeScript, Pinia; pnpm |

@@ -1,0 +1,38 @@
+{
+  "auth": {
+    "login": "Login",
+    "profile": "Profile",
+    "email": "Email",
+    "emailTip": "Enter a valid email address",
+    "pageTitle": "Adopet Console",
+    "pageDesc": "For shelter staff and administrators"
+  },
+  "profile": {
+    "basic": "Account",
+    "password": "Change password",
+    "name": "Name"
+  },
+  "dashboard": {
+    "title": "Dashboard"
+  },
+  "animals": {
+    "title": "Animals",
+    "detail": "Animal details"
+  },
+  "applications": {
+    "title": "Applications",
+    "detail": "Application review"
+  },
+  "myShelter": {
+    "title": "My shelter"
+  },
+  "analytics": {
+    "title": "Analytics"
+  },
+  "shelters": {
+    "title": "Shelters"
+  },
+  "users": {
+    "title": "Users & roles"
+  }
+}

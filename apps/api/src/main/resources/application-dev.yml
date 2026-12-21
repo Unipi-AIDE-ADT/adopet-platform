@@ -21,3 +21,7 @@ adopet:
 logging:
   level:
     org.unipi.adopet: DEBUG
+management:
+  endpoint:
+    health:
+      show-details: always

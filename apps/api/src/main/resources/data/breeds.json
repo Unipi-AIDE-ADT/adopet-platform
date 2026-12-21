@@ -1,1 +1,6 @@
-[]
+[
+  { "name": "Labrador Retriever Mix", "species": "DOG" },
+  { "name": "Mixed Breed", "species": "DOG" },
+  { "name": "Domestic Shorthair", "species": "CAT" },
+  { "name": "Mixed Breed", "species": "CAT" }
+]

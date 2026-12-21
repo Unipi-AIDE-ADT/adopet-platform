@@ -1,0 +1,193 @@
+# Run through ./compose.sh. Each VM starts the services listed in COMPOSE_PROFILES (host.env).
+
+name: adopet
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  mongo:
+    profiles: [mongo]
+    image: ${MONGO_IMAGE:?}
+    network_mode: host
+    restart: unless-stopped
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        install -m 400 -o 999 -g 999 /run/secrets/mongo-keyfile /data/configdb/keyfile
+        exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /data/configdb/keyfile \
+          --bind_ip "127.0.0.1,$$HOST_IP" --port 27017 --wiredTigerCacheSizeGB "$$MONGO_CACHE_GB"
+    environment:
+      HOST_IP: ${HOST_IP:?}
+      MONGO_PRIMARY_HOST: ${MONGO_PRIMARY_HOST:?}
+      MONGO_SECONDARY1_HOST: ${MONGO_SECONDARY1_HOST:-}
+      MONGO_SECONDARY2_HOST: ${MONGO_SECONDARY2_HOST:-}
+      MONGO_CACHE_GB: ${MONGO_CACHE_GB:-1}
+      MONGO_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?}
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+      - ./secrets/mongo-keyfile:/run/secrets/mongo-keyfile:ro
+      - ./mongodb:/scripts:ro
+      - ../../db/mongodb:/db:ro
+      - ./import/mongodb:/import:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    logging: *logging
+
+  redis:
+    profiles: [redis]
+    image: ${REDIS_IMAGE:?}
+    network_mode: host
+    restart: unless-stopped
+    command: ["sh", "/scripts/start-redis.sh"]
+    environment:
+      HOST_IP: ${HOST_IP:?}
+      REDIS_PRIMARY_HOST: ${REDIS_PRIMARY_HOST:?}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+      REDIS_MAXMEMORY: ${REDIS_MAXMEMORY:-512mb}
+    volumes:
+      - redis-data:/data
+      - ./redis:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logging
+
+  sentinel:
+    profiles: [sentinel]
+    image: ${REDIS_IMAGE:?}
+    network_mode: host
+    restart: unless-stopped
+    command: ["sh", "/scripts/start-sentinel.sh"]
+    environment:
+      HOST_IP: ${HOST_IP:?}
+      REDIS_PRIMARY_HOST: ${REDIS_PRIMARY_HOST:?}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+      REDIS_SENTINEL_QUORUM: ${REDIS_SENTINEL_QUORUM:-2}
+    volumes:
+      - sentinel-data:/data
+      - ./redis:/scripts:ro
+    logging: *logging
+
+  neo4j:
+    profiles: [neo4j]
+    image: ${NEO4J_IMAGE:?}
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?}
+      NEO4J_server_bolt_listen__address: ${HOST_IP:?}:7687
+      NEO4J_server_bolt_advertised__address: ${HOST_IP}:7687
+      NEO4J_server_http_listen__address: 127.0.0.1:7474
+      NEO4J_server_memory_heap_initial__size: ${NEO4J_HEAP:-1G}
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP:-1G}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE:-1G}
+      HOST_IP: ${HOST_IP}
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+      - ../../db/neo4j:/db:ro
+      - ./import/neo4j:/import:ro
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -a \"bolt://$$HOST_IP:7687\" -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' > /dev/null"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+    logging: *logging
+
+  minio:
+    profiles: [minio]
+    image: ${MINIO_IMAGE:?}
+    network_mode: host
+    restart: unless-stopped
+    command: ["server", "/data", "--address", "${HOST_IP:?}:9000", "--console-address", "127.0.0.1:9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+    volumes:
+      - minio-data:/data
+    logging: *logging
+
+  api:
+    profiles: [api]
+    build:
+      context: ../../apps/api
+    image: adopet-api:${API_IMAGE_TAG:-1.0.0}
+    network_mode: host
+    restart: unless-stopped
+    entrypoint: ["sh", "/scripts/start-api.sh"]
+    environment:
+      HOST_IP: ${HOST_IP:?}
+      MONGO_PRIMARY_HOST: ${MONGO_PRIMARY_HOST:?}
+      MONGO_SECONDARY1_HOST: ${MONGO_SECONDARY1_HOST:-}
+      MONGO_SECONDARY2_HOST: ${MONGO_SECONDARY2_HOST:-}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?}
+      REDIS_PRIMARY_HOST: ${REDIS_PRIMARY_HOST:?}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+      SENTINEL_HOSTS: ${SENTINEL_HOSTS:-}
+      NEO4J_URI: bolt://${NEO4J_HOST:?}:7687
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?}
+      MINIO_ENDPOINT: http://${MINIO_HOST:?}:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?}
+      MINIO_BUCKET: ${MINIO_BUCKET:-animal-photos}
+    volumes:
+      - ./api:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/$$HOST_IP/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: ${API_MEMORY:-1g}
+    logging: *logging
+
+  nginx:
+    profiles: [nginx]
+    image: ${NGINX_IMAGE:?}
+    network_mode: host
+    restart: unless-stopped
+    command: ["sh", "-c", "sh /scripts/make-upstream.sh && exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+    environment:
+      API_HOSTS: ${API_HOSTS:?}
+      ADOPTER_PORT: ${ADOPTER_PORT:-443}
+      ADMIN_PORT: ${ADMIN_PORT:-8443}
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ./nginx/scripts:/scripts:ro
+      - ./certs:/etc/nginx/certs:ro
+      - ../../apps/web/adopter/dist:/srv/adopter:ro
+      - ../../apps/web/admin/apps/web-ele/dist:/srv/admin:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *logging
+
+volumes:
+  mongo-data:
+  mongo-config:
+  redis-data:
+  sentinel-data:
+  neo4j-data:
+  neo4j-logs:
+  minio-data:

@@ -9,7 +9,7 @@ const routes: RouteRecordRaw[] = [
     path: '/users',
     component: () => import('#/views/users/index.vue'),
     meta: {
-      authority: [Role.SUPER_ADMIN],
+      authority: [Role.ADMIN],
       icon: 'lucide:users',
       order: 60,
       title: $t('page.users.title'),

@@ -10,7 +10,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('#/views/dashboard/index.vue'),
     meta: {
       affixTab: true,
-      authority: [Role.SHELTER_ADMIN],
+      authority: [Role.STAFF],
       icon: 'lucide:layout-dashboard',
       order: -1,
       title: $t('page.dashboard.title'),

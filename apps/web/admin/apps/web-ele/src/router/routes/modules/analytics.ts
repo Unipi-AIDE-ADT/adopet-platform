@@ -9,7 +9,7 @@ const routes: RouteRecordRaw[] = [
     path: '/analytics',
     component: () => import('#/views/analytics/index.vue'),
     meta: {
-      authority: [Role.SHELTER_ADMIN, Role.SUPER_ADMIN],
+      authority: [Role.STAFF, Role.ADMIN],
       icon: 'lucide:chart-column',
       order: 40,
       title: $t('page.analytics.title'),

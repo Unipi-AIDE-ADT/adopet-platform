@@ -1,4 +1,4 @@
 export const Role = {
-  SHELTER_ADMIN: 'SHELTER_ADMIN',
-  SUPER_ADMIN: 'SUPER_ADMIN',
+  STAFF: 'STAFF',
+  ADMIN: 'ADMIN',
 } as const;

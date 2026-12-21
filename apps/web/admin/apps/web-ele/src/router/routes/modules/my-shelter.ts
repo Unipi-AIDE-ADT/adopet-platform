@@ -9,7 +9,7 @@ const routes: RouteRecordRaw[] = [
     path: '/my-shelter',
     component: () => import('#/views/my-shelter/index.vue'),
     meta: {
-      authority: [Role.SHELTER_ADMIN],
+      authority: [Role.STAFF],
       icon: 'lucide:house',
       order: 30,
       title: $t('page.myShelter.title'),

@@ -9,7 +9,7 @@ const routes: RouteRecordRaw[] = [
     path: '/applications',
     component: () => import('#/views/applications/index.vue'),
     meta: {
-      authority: [Role.SHELTER_ADMIN],
+      authority: [Role.STAFF],
       icon: 'lucide:file-check-2',
       order: 20,
       title: $t('page.applications.title'),
@@ -21,7 +21,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('#/views/applications/detail.vue'),
     meta: {
       activePath: '/applications',
-      authority: [Role.SHELTER_ADMIN],
+      authority: [Role.STAFF],
       hideInMenu: true,
       title: $t('page.applications.detail'),
     },

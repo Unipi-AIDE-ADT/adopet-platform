@@ -25,7 +25,7 @@ apps/web/admin/
 │       └── src/
 │           ├── api/            calls to the Adopet API
 │           ├── constants/
-│           │   └── roles.ts    SHELTER_ADMIN, SUPER_ADMIN
+│           │   └── roles.ts    STAFF, ADMIN
 │           ├── locales/langs/  menu and page labels (en-US, zh-CN)
 │           ├── router/
 │           │   └── routes/

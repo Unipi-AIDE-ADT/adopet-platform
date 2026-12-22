@@ -1,0 +1,41 @@
+[
+    {
+      "_id": { "$oid": "6650a1f2c3b4d5e6f7a8b901" },
+      "email": "maria.rossi@example.com",
+      "passwordHash": "$2a$10$sampleHashNotUsableForSignIn000000000000000000000000",
+      "name": "Maria Rossi",
+      "role": "ADOPTER",
+      "createdAt": { "$date": "2025-10-01T18:00:00Z" },
+      "favorites": ["A812345"],
+      "adopterProfile": {
+        "city": "Austin",
+        "housing": { "type": "HOUSE", "areaSqm": 120, "hasGarden": true, "isRented": false },
+        "household": { "hasChildren": true, "otherPets": ["CAT"] },
+        "experience": "INTERMEDIATE",
+        "hoursAwayDaily": 5,
+        "preferences": {
+          "species": ["DOG"], "sizes": ["MEDIUM", "LARGE"],
+          "minAgeMonths": 6, "maxAgeMonths": 96,
+          "traits": ["PLAYFUL", "GOOD_WITH_CHILDREN"]
+        }
+      }
+    },
+    {
+      "_id": { "$oid": "6650a1f2c3b4d5e6f7a8b902" },
+      "email": "luca.bianchi@example.org",
+      "passwordHash": "$2a$10$sampleHashNotUsableForSignIn000000000000000000000000",
+      "name": "Luca Bianchi",
+      "role": "STAFF",
+      "createdAt": { "$date": "2025-01-10T08:00:00Z" },
+      "shelter": { "_id": "S017", "name": "Austin Pets Alive!", "city": "Austin" }
+    },
+    {
+      "_id": { "$oid": "6650a1f2c3b4d5e6f7a8b903" },
+      "email": "admin@adopet.example",
+      "passwordHash": "$2a$10$sampleHashNotUsableForSignIn000000000000000000000000",
+      "name": "Platform Admin",
+      "role": "ADMIN",
+      "createdAt": { "$date": "2025-01-01T08:00:00Z" }
+    }
+  ]
+  

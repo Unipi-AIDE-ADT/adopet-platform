@@ -1,0 +1,34 @@
+[
+    {
+      "_id": { "$oid": "6651b2a3d4c5e6f708192a3b" },
+      "status": "PENDING",
+      "createdAt": { "$date": "2025-12-15T09:12:00Z" },
+      "decidedAt": null,
+      "message": "Had a Labrador for 10 years. Free for a meet and greet on weekends.",
+      "staffNote": null,
+      "shelter": { "_id": "S017", "name": "Austin Pets Alive!", "city": "Austin" },
+      "adopter": {
+        "_id": { "$oid": "6650a1f2c3b4d5e6f7a8b901" },
+        "name": "Maria Rossi",
+        "profile": {
+          "city": "Austin",
+          "housing": { "type": "HOUSE", "areaSqm": 120, "hasGarden": true, "isRented": false },
+          "household": { "hasChildren": true, "otherPets": ["CAT"] },
+          "experience": "INTERMEDIATE",
+          "hoursAwayDaily": 5,
+          "preferences": { "species": ["DOG"], "sizes": ["MEDIUM", "LARGE"], "minAgeMonths": 6, "maxAgeMonths": 96, "traits": ["PLAYFUL", "GOOD_WITH_CHILDREN"] }
+        }
+      },
+      "animal": {
+        "_id": "A812345",
+        "name": "Biscuit",
+        "species": "DOG",
+        "breed": "Labrador Retriever Mix",
+        "photo": "animals/A812345/1.jpg"
+      },
+      "history": [
+        { "status": "PENDING", "at": { "$date": "2025-12-15T09:12:00Z" }, "by": { "$oid": "6650a1f2c3b4d5e6f7a8b901" } }
+      ]
+    }
+  ]
+  

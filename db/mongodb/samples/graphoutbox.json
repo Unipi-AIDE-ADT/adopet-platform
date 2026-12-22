@@ -1,0 +1,13 @@
+[
+    {
+      "_id": { "$oid": "6652c3b4d5e6f708192a3b4c" },
+      "type": "FAVORITE_ADDED",
+      "payload": { "adopterId": "6650a1f2c3b4d5e6f7a8b901", "animalId": "A812345" },
+      "status": "PENDING",
+      "attempts": 0,
+      "lastError": null,
+      "createdAt": { "$date": "2025-12-15T09:12:00Z" },
+      "processedAt": null
+    }
+  ]
+  

@@ -8,7 +8,7 @@ MongoDB holds the primary copy of all data. Documents are structured around quer
 | `import.ps1` | Runs `schema.js`, then imports the dataset. |
 | `explain.js` | Index measurements (`explain` with and without each index). |
 | `analytics.js` | The analytics pipelines, as run in `mongosh`. |
-| `samples/` | One complete example document per collection. |
+| `samples/` | Complete example documents for every collection. |
 
 ## Collections
 
@@ -20,7 +20,7 @@ MongoDB holds the primary copy of all data. Documents are structured around quer
 | `applications` | adoption application | status history | adopter `{_id, name, profile}`, animal `{_id, name, species, breed, photo}`, shelter `{_id, name, city}` |
 | `graph_outbox` | pending change for Neo4j | payload | — |
 
-Fixed values (species, statuses, roles, traits, experience, housing) are stored in upper case: `DOG`, `AVAILABLE`, `STAFF`, `GOOD_WITH_CHILDREN`. Breeds are free text from the dataset (`Labrador Retriever Mix`). Coordinates are GeoJSON, `[longitude, latitude]`.
+Fixed values (species, statuses, roles, traits, experience, housing) are stored in upper case: `DOG`, `AVAILABLE`, `STAFF`, `GOOD_WITH_CHILDREN`. Breeds keep the dataset's spelling (`Labrador Retriever Mix`); species and breed together must match an entry in the API's `data/breeds.json`. Coordinates are GeoJSON, `[longitude, latitude]`.
 
 Field notes:
 

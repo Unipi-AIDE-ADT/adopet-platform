@@ -1,0 +1,85 @@
+[
+    {
+      "_id": "A812345",
+      "name": "Biscuit",
+      "species": "DOG",
+      "breed": "Labrador Retriever Mix",
+      "color": "Yellow",
+      "sex": "FEMALE",
+      "birthDate": { "$date": "2023-04-10T00:00:00Z" },
+      "size": "LARGE",
+      "status": "RESERVED",
+      "shelter": {
+        "_id": "S017",
+        "name": "Austin Pets Alive!",
+        "city": "Austin",
+        "location": { "type": "Point", "coordinates": [-97.76, 30.27] }
+      },
+      "traits": ["PLAYFUL", "GOOD_WITH_CHILDREN", "HOUSE_TRAINED"],
+      "requirements": {
+        "minExperience": "INTERMEDIATE",
+        "maxHoursAlone": 6,
+        "okWithChildren": true,
+        "okWithOtherPets": true,
+        "needsGarden": true
+      },
+      "attributes": { "coat": "short", "energyLevel": "high" },
+      "medical": {
+        "vaccinated": true,
+        "neutered": true,
+        "records": [
+          { "type": "VACCINATION", "date": { "$date": "2025-11-03T09:00:00Z" }, "note": "Rabies" }
+        ]
+      },
+      "stays": [
+        { "intakeDate": { "$date": "2025-11-02T10:15:00Z" }, "intakeType": "Stray", "intakeCondition": "Normal",
+          "foundLocation": "Austin (TX)", "outcomeDate": null, "outcomeType": null, "outcomeSubtype": null }
+      ],
+      "photos": ["animals/A812345/1.jpg"],
+      "description": "Biscuit is a playful Labrador mix who loves fetch.",
+      "updatedAt": { "$date": "2025-12-15T09:12:00Z" },
+      "version": { "$numberLong": "1" }
+    },
+    {
+      "_id": "A823456",
+      "name": "Miso",
+      "species": "CAT",
+      "breed": "Mixed Breed",
+      "color": "Black",
+      "sex": "MALE",
+      "birthDate": { "$date": "2022-06-20T00:00:00Z" },
+      "size": "SMALL",
+      "status": "AVAILABLE",
+      "shelter": {
+        "_id": "S017",
+        "name": "Austin Pets Alive!",
+        "city": "Austin",
+        "location": { "type": "Point", "coordinates": [-97.76, 30.27] }
+      },
+      "traits": ["PLAYFUL", "AFFECTIONATE", "APARTMENT_FRIENDLY"],
+      "requirements": {
+        "minExperience": "BEGINNER",
+        "maxHoursAlone": 8,
+        "okWithChildren": true,
+        "okWithOtherPets": true,
+        "needsGarden": false
+      },
+      "attributes": { "coat": "short", "indoorOnly": true },
+      "medical": {
+        "vaccinated": true,
+        "neutered": true,
+        "records": [
+          { "type": "VACCINATION", "date": { "$date": "2025-11-21T09:00:00Z" }, "note": "FVRCP" }
+        ]
+      },
+      "stays": [
+        { "intakeDate": { "$date": "2025-11-20T14:30:00Z" }, "intakeType": "Owner Surrender", "intakeCondition": "Normal",
+          "foundLocation": "Austin (TX)", "outcomeDate": null, "outcomeType": null, "outcomeSubtype": null }
+      ],
+      "photos": ["animals/A823456/1.jpg"],
+      "description": "Miso is a playful cat who likes company and a sunny window.",
+      "updatedAt": { "$date": "2025-11-21T09:00:00Z" },
+      "version": { "$numberLong": "0" }
+    }
+  ]
+  

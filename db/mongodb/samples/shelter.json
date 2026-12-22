@@ -1,0 +1,12 @@
+[
+    {
+      "_id": "S017",
+      "name": "Austin Pets Alive!",
+      "address": { "street": "1156 W Cesar Chavez St", "city": "Austin", "province": "TX", "zipCode": "78703", "country": "USA" },
+      "location": { "type": "Point", "coordinates": [-97.76, 30.27] },
+      "contact": { "email": "info@example.org", "phone": "+1 512 000 0000", "website": "https://example.org" },
+      "speciesAccepted": ["DOG", "CAT"],
+      "capacity": 180
+    }
+  ]
+  

@@ -54,8 +54,8 @@ apps/api/
     │   │   │       └── AdminAnalyticsController.java
     │   │   │
     │   │   ├── service/                         business logic (interfaces)
-    │   │   │   ├── AuthService, LoginAttemptService, UserService, FavoriteService,
-    │   │   │   │   ShelterService, AnimalService, PhotoService, ApplicationService,
+    │   │   │   ├── AuthService, UserService, FavoriteService, ShelterService,
+    │   │   │   │   AnimalService, ApplicationService,
     │   │   │   │   ReviewService, FitCheckService, MatchService, RecommendationService,
     │   │   │   │   DashboardService, AnalyticsService
     │   │   │   ├── impl/                        one ...ServiceImpl per interface
@@ -75,8 +75,7 @@ apps/api/
     │   │   │   │   ├── AnimalRepositoryCustomImpl.java
     │   │   │   │   ├── ApplicationRepository.java
     │   │   │   │   ├── AnalyticsRepository.java          aggregation pipelines
-    │   │   │   │   ├── AnalyticsRepositoryImpl.java
-    │   │   │   │   └── GraphOutboxRepository.java
+    │   │   │   │   └── AnalyticsRepositoryImpl.java
     │   │   │   ├── neo4j/                       Spring Data Neo4j
     │   │   │   │   ├── AdopterNodeRepository.java
     │   │   │   │   ├── AnimalNodeRepository.java         Also liked, For you, Overlooked
@@ -95,24 +94,19 @@ apps/api/
     │   │   │   └── BreedCatalog.java            breeds loaded from data/breeds.json
     │   │   │
     │   │   ├── model/
-    │   │   │   ├── User.java                    abstract; stored in "users"
-    │   │   │   ├── Adopter.java                 extends User
-    │   │   │   ├── ShelterAdmin.java            extends User
-    │   │   │   ├── SuperAdmin.java              extends User
+    │   │   │   ├── User.java                    "users": adopters, staff and admins, told apart by role
     │   │   │   ├── Shelter.java                 "shelters"
     │   │   │   ├── Animal.java                  "animals"
     │   │   │   ├── Application.java             "applications"
     │   │   │   ├── Breed.java                   reference data, not a collection
     │   │   │   ├── GraphOutboxEntry.java        "graph_outbox"
     │   │   │   ├── embedded/                    stored inside the documents above
-    │   │   │   │   ├── AdopterProfile.java      in Adopter
-    │   │   │   │   ├── Preferences.java         in Adopter
+    │   │   │   │   ├── AdopterProfile.java      in User (adopters)
+    │   │   │   │   ├── Preferences.java         in User (adopters)
     │   │   │   │   ├── Stay.java                in Animal
     │   │   │   │   ├── MedicalRecord.java       in Animal
     │   │   │   │   ├── CareRequirements.java    in Animal
-    │   │   │   │   ├── HouseholdSnapshot.java   in Application
-    │   │   │   │   ├── StatusChange.java        in Application
-    │   │   │   │   └── GeoPoint.java            in Shelter
+    │   │   │   │   └── StatusChange.java        in Application
     │   │   │   ├── enums/
     │   │   │   │   ├── Role, Species, Size, Trait, AnimalStatus,
     │   │   │   │   │   ApplicationStatus, GraphOutboxType
@@ -121,7 +115,6 @@ apps/api/
     │   │   │       ├── AnimalNode.java
     │   │   │       ├── TraitNode.java
     │   │   │       ├── BreedNode.java
-    │   │   │       ├── FavoritedRelationship.java   FAVORITED {at}
     │   │   │       └── AdoptedRelationship.java     ADOPTED {date}
     │   │   │
     │   │   ├── dto/
@@ -134,13 +127,12 @@ apps/api/
     │   │   │   ├── GraphOutboxProcessor.java    applies pending entries to Neo4j
     │   │   │   └── GraphSchemaInitializer.java  constraints, Trait and Breed nodes at startup
     │   │   │
-    │   │   ├── config/                          MongoDB, Redis, Neo4j, MinIO, security, sessions, OpenAPI
+    │   │   ├── config/                          MongoDB, Neo4j, MinIO, security, OpenAPI
     │   │   ├── security/
     │   │   │   ├── AuthenticatedUser.java       the signed-in user kept in the session
     │   │   │   └── CurrentUser.java             injects it into controller methods
     │   │   └── util/
     │   │       ├── ApiPaths.java                /api/v1, /api/v1/staff, /api/v1/admin
-    │   │       ├── GeoUtils.java                distances
     │   │       └── DateUtils.java               ages, lengths of stay
     │   │
     │   └── resources/

@@ -1,4 +1,6 @@
 package org.unipi.adopet.model.enums;
 
 public enum Trait {
+    CALM, PLAYFUL, ENERGETIC, AFFECTIONATE, INDEPENDENT, SHY,
+    HOUSE_TRAINED, APARTMENT_FRIENDLY, GOOD_WITH_CHILDREN, GOOD_WITH_PETS
 }

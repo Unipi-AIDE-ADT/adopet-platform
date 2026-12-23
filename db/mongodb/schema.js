@@ -247,4 +247,29 @@ ensureCollection("graph_outbox", {
   }
 });
 
+// ---------------------------------------------------------------- indexes
+adopet.animals.createIndex({ status: 1, species: 1, size: 1, birthDate: 1 }, { name: "idx_search" });
+adopet.animals.createIndex({ status: 1, species: 1, traits: 1 }, { name: "idx_traits" });
+adopet.animals.createIndex({ status: 1, species: 1, breed: 1 }, { name: "idx_breed" });
+adopet.animals.createIndex({ "shelter._id": 1, status: 1 }, { name: "idx_shelter_status" });
+adopet.animals.createIndex({ "shelter._id": 1, "stays.outcomeDate": 1 }, { name: "idx_shelter_outcome" });
+adopet.animals.createIndex({ "shelter.location": "2dsphere" }, { name: "idx_animal_geo" });
+
+adopet.shelters.createIndex({ location: "2dsphere" }, { name: "idx_geo" });
+
+adopet.users.createIndex({ email: 1 }, { name: "uq_email", unique: true });
+adopet.users.createIndex({ role: 1 }, { name: "idx_role" });
+
+adopet.applications.createIndex({ "adopter._id": 1, createdAt: -1 }, { name: "idx_adopter_created" });
+adopet.applications.createIndex({ "shelter._id": 1, status: 1, createdAt: -1 }, { name: "idx_shelter_queue" });
+adopet.applications.createIndex({ "animal._id": 1, status: 1 }, { name: "idx_animal_status" });
+adopet.applications.createIndex(
+  { "adopter._id": 1, "animal._id": 1 },
+  { name: "uq_open_application", unique: true, partialFilterExpression: { status: "PENDING" } }
+);
+
+adopet.graph_outbox.createIndex({ status: 1, createdAt: 1 }, { name: "idx_outbox_pending" });
+adopet.graph_outbox.createIndex({ processedAt: 1 }, { name: "ttl_outbox_done", expireAfterSeconds: 7 * 24 * 3600 });
+
+
 print("Adopet schema ready: " + adopet.getCollectionNames().join(", "));

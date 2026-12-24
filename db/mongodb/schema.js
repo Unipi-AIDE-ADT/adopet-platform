@@ -23,6 +23,8 @@ const geoPoint = {
   }
 };
 const experience = ["BEGINNER", "INTERMEDIATE", "EXPERT"];
+const trait = ["CALM", "PLAYFUL", "ENERGETIC", "AFFECTIONATE", "INDEPENDENT", "SHY",
+               "HOUSE_TRAINED", "APARTMENT_FRIENDLY", "GOOD_WITH_CHILDREN", "GOOD_WITH_PETS"];
 const applicationStatus = ["PENDING", "APPROVED", "REJECTED", "WITHDRAWN"];
 
 // ---------------------------------------------------------------- animals
@@ -49,7 +51,7 @@ ensureCollection("animals", {
         location: geoPoint
       }
     },
-    traits: { bsonType: "array", uniqueItems: true, items: { bsonType: "string" } },
+    traits: { bsonType: "array", uniqueItems: true, items: { enum: trait } },
     requirements: {
       bsonType: "object",
       properties: {
@@ -179,7 +181,7 @@ ensureCollection("users", {
             sizes: { bsonType: "array", items: { bsonType: "string" } },
             minAgeMonths: { bsonType: ["number", "null"], minimum: 0 },
             maxAgeMonths: { bsonType: ["number", "null"], minimum: 0 },
-            traits: { bsonType: "array", items: { bsonType: "string" } }
+            traits: { bsonType: "array", items: { enum: trait } }
           }
         }
       }

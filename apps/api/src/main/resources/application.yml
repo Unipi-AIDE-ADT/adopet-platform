@@ -36,6 +36,9 @@ server:
       timeout: 24h
 
 adopet:
+  mongodb:
+    list-read-preference: ${MONGO_LIST_READ_PREFERENCE:primaryPreferred}
+    analytics-read-preference: ${MONGO_ANALYTICS_READ_PREFERENCE:secondaryPreferred}
   minio:
     endpoint: ${MINIO_ENDPOINT}
     access-key: ${MINIO_ACCESS_KEY}

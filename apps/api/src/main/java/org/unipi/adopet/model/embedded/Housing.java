@@ -12,7 +12,7 @@ import org.unipi.adopet.model.enums.HousingType;
 @AllArgsConstructor
 public class Housing {
     private HousingType type;
-    private int areasqm;
+    private int areaSqm;
     private boolean hasGarden;
     private boolean isRented;
 }

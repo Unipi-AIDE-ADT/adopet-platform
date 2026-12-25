@@ -3,6 +3,9 @@ package org.unipi.adopet.controller;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.mongodb.MongoException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
@@ -18,6 +21,7 @@ import org.unipi.adopet.service.exception.TooManyAttemptsException;
 import org.unipi.adopet.service.exception.UnauthorizedException;
 
 /** Turns exceptions into Problem Details responses. */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -64,6 +68,18 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "This record already exists.");
     }
 
+    /** Any other database error. A write conflict means two transactions changed the same data at once: try again. */
+    @ExceptionHandler(DataAccessException.class)
+    public ProblemDetail database(DataAccessException e) {
+        if (e.getCause() instanceof MongoException mongo
+                && mongo.hasErrorLabel(MongoException.TRANSIENT_TRANSACTION_ERROR_LABEL)) {
+            return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                    "Someone else changed this at the same moment. Reload and try again.");
+        }
+        log.error("Database error", e);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Database error");
+    }
+
     /** @Valid failed on a request DTO: one message per field. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail invalid(MethodArgumentNotValidException e) {
@@ -73,4 +89,5 @@ public class GlobalExceptionHandler {
         problem.setProperty("errors", errors);
         return problem;
     }
+
 }

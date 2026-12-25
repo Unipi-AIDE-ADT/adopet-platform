@@ -7,7 +7,7 @@ Adopet uses three databases:
 | Database | Role |
 |---|---|
 | **MongoDB** | Main data store: users, shelters, animals and applications, geospatial search and analytics |
-| **Redis** | Short-lived data: sign-in sessions, ready-made match lists, cached dashboard and analytics numbers, review locks |
+| **Redis** | Short-lived data: refresh tokens for sign-in, ready-made match lists, cached dashboard and analytics numbers, review locks |
 | **Neo4j** | Recommendations: "Also liked", "For you" and overlooked animals |
 
 ## Repository layout

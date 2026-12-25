@@ -36,7 +36,7 @@ Field notes:
 | Field | Kind | Why | Kept correct by |
 |---|---|---|---|
 | `animals.shelter` | live summary | Shown on every animal card and page; `location` lets nearby search run on `animals` alone | Shelter edit updates every copy in the same transaction |
-| `users.shelter` (staff) | live summary | Console header and session; "own shelter only" checks without a look-up | same |
+| `users.shelter` (staff) | live summary | Console header and access token; "own shelter only" checks without a look-up | same |
 | `applications.shelter` | live summary | Shelter name on the adopter's tracker; approval rate per shelter without `$lookup` | same |
 | `applications.adopter` | historical snapshot | The shelter reviews the household **as submitted**, even if the adopter later moves | never updated |
 | `applications.animal` | historical snapshot | Tracker and review queue show the animal without loading it; the record shows what was applied for | never updated |

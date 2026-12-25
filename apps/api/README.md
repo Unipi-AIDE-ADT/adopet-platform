@@ -4,7 +4,7 @@ The Spring Boot backend of Adopet. It exposes the REST API used by the adopter a
 
 ## Responsibilities
 
-- **Accounts and security:** registration, sign-in with sessions stored in Redis, sign-in protection, and role-based access (adopter, shelter staff, super admin).
+- **Accounts and security:** registration, sign-in with JWT (access and refresh tokens in HttpOnly cookies), sign-in protection, and role-based access (adopter, shelter staff, super admin).
 - **Adopter features:** match % and ranked match lists, nearby animals, saved animals and comparison, applications and their tracking.
 - **Shelter features:** animal records with medical history and stays, application review with fit checks and review locks, approvals, and the shelter dashboard.
 - **Analytics:** MongoDB aggregations for adoptions, length of stay, outcomes and approval rates, cached in Redis.
@@ -26,14 +26,14 @@ Layered architecture: `controller` → `service` → `repository` → database.
 
 ```
 apps/api/
-├── pom.xml                          Spring Boot, MongoDB, Neo4j, Redis, Session, Security, springdoc, MinIO
+├── pom.xml                          Spring Boot, MongoDB, Neo4j, Redis, Security (JWT), springdoc, MinIO
 └── src/
     ├── main/
     │   ├── java/org/unipi/adopet/
     │   │   ├── AdopetApplication.java
     │   │   │
     │   │   ├── controller/                      REST endpoints (/api/v1/...)
-    │   │   │   ├── AuthController.java          register, sign in, sign out, me
+    │   │   │   ├── AuthController.java          register, sign in, refresh, sign out, me
     │   │   │   ├── ProfileController.java       adopter's home profile and preferences
     │   │   │   ├── FavoriteController.java      saved animals, compare
     │   │   │   ├── MatchController.java         ranked match list
@@ -84,6 +84,7 @@ apps/api/
     │   │   │   ├── redis/                       key-value data with lifetimes
     │   │   │   │   ├── RedisKeys.java           every key pattern and lifetime
     │   │   │   │   ├── LoginAttemptStore.java   login:fail:{email}
+    │   │   │   │   ├── RefreshTokenStore.java   refresh:{tokenHash}
     │   │   │   │   ├── MatchListStore.java      match:{userId}
     │   │   │   │   ├── RecommendationCache.java rec:{userId}
     │   │   │   │   ├── DashboardCache.java      dash:{shelterId}
@@ -129,8 +130,12 @@ apps/api/
     │   │   │
     │   │   ├── config/                          MongoDB, Neo4j, MinIO, security, OpenAPI
     │   │   ├── security/
-    │   │   │   ├── AuthenticatedUser.java       the signed-in user kept in the session
-    │   │   │   └── CurrentUser.java             injects it into controller methods
+    │   │   │   ├── AuthenticatedUser.java       the signed-in user, as stored in the access token
+    │   │   │   ├── CurrentUser.java             injects it into controller methods
+    │   │   │   ├── JwtService.java              creates and checks access tokens
+    │   │   │   ├── JwtCookieFilter.java         signs the user in for each request
+    │   │   │   ├── AuthCookies.java             writes the two sign-in cookies
+    │   │   │   └── SignInResult.java            the user and both tokens, from service to controller
     │   │   └── util/
     │   │       ├── ApiPaths.java                /api/v1, /api/v1/staff, /api/v1/admin
     │   │       └── DateUtils.java               ages, lengths of stay

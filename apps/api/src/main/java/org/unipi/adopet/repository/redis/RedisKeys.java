@@ -38,6 +38,10 @@ public final class RedisKeys {
         return PREFIX + "photo:" + objectKey;
     }
 
+    public static String refreshToken(String tokenHash) {
+        return PREFIX + "refresh:" + tokenHash;
+    }
+
     public static String loginFail(String email) {
         return PREFIX + "login:fail:" + email.toLowerCase();
     }

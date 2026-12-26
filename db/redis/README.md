@@ -3,7 +3,7 @@
 
 | Key pattern | Type | Lifetime | Holds | Deleted early when |
 |---|---|---|---|---|
-| `adopet:session:sessions:{id}` | Hash | 24 h without activity | Signed-in user's session | Sign-out, role change |
+| `adopet:refresh:{tokenHash}` | String | 7 days | User ID of a signed-in browser | Sign-out |
 | `adopet:animal:{animalId}` | String (JSON) | 10 min | Public part of animal page | Animal changes |
 | `adopet:search:{generation}:{hash}` | String (JSON) | 2 min | One page of search results | Any animal changes (generation +1) |
 | `adopet:search:generation` | Counter | None | Current search generation | — |

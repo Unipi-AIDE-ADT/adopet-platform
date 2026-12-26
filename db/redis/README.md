@@ -11,7 +11,6 @@
 | `adopet:recommendation:{userId}:{list}` | List | 30 min | Recommendation list (`for-you`, `also-liked`) | Profile or saved animals change |
 | `adopet:dashboard:{shelterId}` | Hash | 1 min | Dashboard numbers | An application or animal of shelter changes |
 | `adopet:analytics:{scope}:{report}` | String (JSON) | 1 h | One analytics report | Expires |
-| `adopet:photo:{objectKey}` | String | 15 min | Pre-signed MinIO URL for a photo | Photo deleted |
 | `adopet:login:fail:{email}` | Counter | 15 min | Failed sign-ins | Successful sign-in |
 | `adopet:lock:application:{applicationId}` | String | 5 min | ID of staff member reviewing | Review released or decided |
 

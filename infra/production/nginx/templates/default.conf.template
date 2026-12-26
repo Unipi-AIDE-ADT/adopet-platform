@@ -22,6 +22,11 @@ server {
     http2 on;
     root /srv/adopter;
     include /etc/nginx/snippets/adopet-common.conf;
+
+    location /photos/ {
+        proxy_pass http://${MINIO_HOST}:9000/${MINIO_BUCKET}/;
+        include /etc/nginx/snippets/adopet-photos.conf;
+    }
 }
 
 server {
@@ -29,6 +34,11 @@ server {
     http2 on;
     root /srv/admin;
     include /etc/nginx/snippets/adopet-common.conf;
+
+    location /photos/ {
+        proxy_pass http://${MINIO_HOST}:9000/${MINIO_BUCKET}/;
+        include /etc/nginx/snippets/adopet-photos.conf;
+    }
 }
 
 server {

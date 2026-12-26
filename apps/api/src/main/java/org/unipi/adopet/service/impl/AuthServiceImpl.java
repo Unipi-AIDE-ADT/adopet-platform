@@ -32,7 +32,7 @@ public class AuthServiceImpl implements AuthService {
     private final GraphOutboxWriter graphOutboxWriter;
     private final RefreshTokenStore refreshTokenStore;
     private final JwtService jwtService;
-    private final LoginAttemptStore loginAttemptStore;
+//    private final LoginAttemptStore loginAttemptStore;
 
 
     @Override

@@ -135,7 +135,7 @@ Views and store actions call the API through one module per backend area:
 view / store action  →  api/animals.js  →  shared/utils/http.js (+ interceptors.js)  →  Adopet API
 ```
 
-- **`shared/utils/http.js`** creates one axios instance (base URL from `VITE_API_BASE_URL`, session cookie, timeout).
+- **`shared/utils/http.js`** creates one axios instance (base URL from `VITE_API_BASE_URL`, sign-in cookies, timeout).
 - **`shared/utils/interceptors.js`** handles every request and response in one place: turns API errors into readable messages and sends signed-out users to `/auth`.
 - **Each file in `api/`** (`animals.js`, `applications.js` …) lists the endpoints of one area as functions, e.g. `search: params => http.get('/animals', { params })`.
 - **`index.js`** exports them together, so a view can write `Api.animals.search(params).then(...)`.

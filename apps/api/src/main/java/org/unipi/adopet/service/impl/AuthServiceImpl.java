@@ -13,6 +13,7 @@ import org.unipi.adopet.dto.response.MeResponse;
 import org.unipi.adopet.model.User;
 import org.unipi.adopet.model.enums.Role;
 import org.unipi.adopet.repository.mongodb.UserRepository;
+import org.unipi.adopet.repository.redis.LoginAttemptStore;
 import org.unipi.adopet.repository.redis.RefreshTokenStore;
 import org.unipi.adopet.security.AuthenticatedUser;
 import org.unipi.adopet.security.JwtService;
@@ -31,6 +32,8 @@ public class AuthServiceImpl implements AuthService {
     private final GraphOutboxWriter graphOutboxWriter;
     private final RefreshTokenStore refreshTokenStore;
     private final JwtService jwtService;
+    private final LoginAttemptStore loginAttemptStore;
+
 
     @Override
     @Transactional
@@ -47,13 +50,16 @@ public class AuthServiceImpl implements AuthService {
                 .createdAt(Instant.now())
                 .build();
         User saved = userRepository.insert(adopter);
-//        graphOutboxWriter.adopterUpserted(saved.getId(), saved.getName());
+        graphOutboxWriter.adopterUpserted(saved.getId(), saved.getName());
         return MeResponse.of(saved);
     }
 
     @Override
     public SignInResult login(String rawEmail, String password, Set<Role> allowedRoles) {
         String email = rawEmail.trim().toLowerCase();
+//        if (loginAttemptStore.isBlocked(email)) {
+//            throw new TooManyAttemptsException("Too many failed sign-ins. Try again in 15 minutes.");
+//        }
         User user = userRepository.findByEmail(email).orElse(null);
         if (user == null
                 || !passwordEncoder.matches(password, user.getPasswordHash())

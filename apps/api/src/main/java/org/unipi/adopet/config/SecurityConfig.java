@@ -4,6 +4,7 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -35,7 +36,15 @@ public class SecurityConfig {
                                 ApiPaths.PUBLIC + "/auth/refresh",
                                 ApiPaths.PUBLIC + "/auth/logout").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health").permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers(HttpMethod.GET ,
+                                ApiPaths.PUBLIC + "/animals/**",
+                                ApiPaths.PUBLIC + "/shelters/**",
+                                ApiPaths.PUBLIC + "/breeds/**"
+                                ).permitAll()
+                        .requestMatchers(ApiPaths.STAFF + "/**").hasRole("STAFF")
+                        .requestMatchers(ApiPaths.ADMIN + "/**").hasRole("ADMIN")
+                        .requestMatchers(ApiPaths.PUBLIC + "/auth/**").authenticated()
+                        .anyRequest().hasRole("ADOPTER"))
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())

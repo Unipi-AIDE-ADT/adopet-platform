@@ -3,7 +3,7 @@
   "Statement": [
     {
       "Effect": "Allow",
-      "Action": ["s3:CreateBucket", "s3:GetBucketLocation", "s3:ListBucket"],
+      "Action": ["s3:CreateBucket", "s3:GetBucketLocation", "s3:ListBucket", "s3:PutBucketPolicy"],
       "Resource": ["arn:aws:s3:::animal-photos"]
     },
     {

@@ -172,6 +172,8 @@ services:
       API_HOSTS: ${API_HOSTS:?}
       ADOPTER_PORT: ${ADOPTER_PORT:-443}
       ADMIN_PORT: ${ADMIN_PORT:-8443}
+      MINIO_HOST: ${MINIO_HOST:?}
+      MINIO_BUCKET: ${MINIO_BUCKET:-animal-photos}
     volumes:
       - ./nginx/templates:/etc/nginx/templates:ro
       - ./nginx/snippets:/etc/nginx/snippets:ro

@@ -34,10 +34,6 @@ public final class RedisKeys {
         return PREFIX + "analytics:" + scope + ":" + report;
     }
 
-    public static String photo(String objectKey) {
-        return PREFIX + "photo:" + objectKey;
-    }
-
     public static String refreshToken(String tokenHash) {
         return PREFIX + "refresh:" + tokenHash;
     }

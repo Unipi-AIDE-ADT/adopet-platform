@@ -1,4 +1,70 @@
 package org.unipi.adopet.repository.mongodb;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.support.PageableExecutionUtils;
+import org.unipi.adopet.config.MongoReadProperties;
+import org.unipi.adopet.dto.request.AnimalSearchRequest;
+import org.unipi.adopet.model.Animal;
+import org.unipi.adopet.util.Statuses;
+
+@RequiredArgsConstructor
 public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
+
+    private final MongoTemplate mongo;
+    private final MongoReadProperties readProperties;
+
+    @Override
+    public Page<Animal> search(AnimalSearchRequest filters, Pageable pageable) {
+        Query query = new Query(new Criteria().andOperator(parts(filters))).with(pageable);
+        query.fields().exclude("medical", "stays", "attributes");       // the list does not show them
+        useListPreference(query, pageable);
+        List<Animal> content = mongo.find(query, Animal.class);
+        return PageableExecutionUtils.getPage(content, pageable, () -> {
+            Query count = Query.of(query).limit(-1).skip(-1);
+            useListPreference(count, pageable);                         // Query.of does not copy it
+            return mongo.count(count, Animal.class);
+        });
+    }
+
+    /** Cached pages follow the connection string, so an old read is not kept in Redis; later pages are configurable. */
+    private void useListPreference(Query query, Pageable pageable) {
+        if (pageable.isPaged() && pageable.getPageNumber() >= CACHED_PAGES) {
+            query.withReadPreference(readProperties.list());
+        }
+    }
+
+    /** One condition per filter the user set; joined with $and. */
+    static List<Criteria> parts(AnimalSearchRequest f) {
+        List<Criteria> parts = new ArrayList<>();
+        parts.add(Criteria.where("status").in(Statuses.ADOPTABLE));
+        if (f.species() != null) {
+            parts.add(Criteria.where("species").is(f.species()));
+        }
+        if (f.breed() != null && !f.breed().isBlank()) {
+            parts.add(Criteria.where("breed").is(f.breed()));
+        }
+        if (f.animalSize() != null) {
+            parts.add(Criteria.where("size").is(f.animalSize()));
+        }
+        if (f.traits() != null && !f.traits().isEmpty()) {
+            parts.add(Criteria.where("traits").all(f.traits()));
+        }
+        LocalDate today = LocalDate.now();
+        if (f.minAgeMonths() != null) {
+            parts.add(Criteria.where("birthDate").lte(today.minusMonths(f.minAgeMonths())));
+        }
+        if (f.maxAgeMonths() != null) {
+            parts.add(Criteria.where("birthDate").gt(today.minusMonths(f.maxAgeMonths() + 1L)));
+        }
+        return parts;
+    }
 }

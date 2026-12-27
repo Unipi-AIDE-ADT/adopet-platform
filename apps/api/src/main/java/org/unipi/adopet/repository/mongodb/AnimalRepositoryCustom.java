@@ -2,6 +2,7 @@ package org.unipi.adopet.repository.mongodb;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.geo.GeoResult;
 import org.unipi.adopet.dto.request.AnimalSearchRequest;
 import org.unipi.adopet.model.Animal;
 
@@ -11,4 +12,7 @@ public interface AnimalRepositoryCustom {
     int CACHED_PAGES = 3;
 
     Page<Animal> search(AnimalSearchRequest filters, Pageable pageable);
+    Page<GeoResult<Animal>> searchNear(AnimalSearchRequest filters, Pageable pageable);
+
+
 }

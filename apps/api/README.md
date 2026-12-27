@@ -56,10 +56,11 @@ apps/api/
     │   │   ├── service/                         business logic (interfaces)
     │   │   │   ├── AuthService, UserService, FavoriteService, ShelterService,
     │   │   │   │   AnimalService, ApplicationService,
-    │   │   │   │   ReviewService, FitCheckService, MatchService, RecommendationService,
+    │   │   │   │   ReviewService, MatchService, RecommendationService,
     │   │   │   │   DashboardService, AnalyticsService
     │   │   │   ├── impl/                        one ...ServiceImpl per interface
-    │   │   │   │   └── MatchScoreCalculator.java    match % logic used by MatchServiceImpl
+    │   │   │   │   ├── MatchScoreCalculator.java    match % logic used by MatchServiceImpl
+    │   │   │   │   └── FitCheckCalculator.java      requirement checks used by ReviewServiceImpl
     │   │   │   └── exception/
     │   │   │       ├── BusinessException.java   parent of the three below
     │   │   │       ├── NotFoundException.java   404
@@ -74,13 +75,9 @@ apps/api/
     │   │   │   │   ├── AnimalRepositoryCustom.java       search with filters, $geoNear
     │   │   │   │   ├── AnimalRepositoryCustomImpl.java
     │   │   │   │   ├── ApplicationRepository.java
-    │   │   │   │   ├── AnalyticsRepository.java          aggregation pipelines
-    │   │   │   │   └── AnalyticsRepositoryImpl.java
+    │   │   │   │   └── AnalyticsRepository.java          aggregation pipelines
     │   │   │   ├── neo4j/                       Spring Data Neo4j
-    │   │   │   │   ├── AdopterNodeRepository.java
-    │   │   │   │   ├── AnimalNodeRepository.java         Also liked, For you, Overlooked
-    │   │   │   │   ├── TraitNodeRepository.java
-    │   │   │   │   └── BreedNodeRepository.java
+    │   │   │   │   └── AnimalNodeRepository.java         Also liked, For you, Overlooked
     │   │   │   ├── redis/                       key-value data with lifetimes
     │   │   │   │   ├── RedisKeys.java           every key pattern and lifetime
     │   │   │   │   ├── LoginAttemptStore.java   login:fail:{email}

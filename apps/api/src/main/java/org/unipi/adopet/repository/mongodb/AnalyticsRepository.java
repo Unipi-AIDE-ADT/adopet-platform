@@ -1,4 +1,4 @@
 package org.unipi.adopet.repository.mongodb;
 
-public interface AnalyticsRepository {
+public class AnalyticsRepository {
 }

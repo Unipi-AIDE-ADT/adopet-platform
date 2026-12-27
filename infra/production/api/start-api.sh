@@ -17,8 +17,5 @@ fi
 export SPRING_PROFILES_ACTIVE=prod
 export SERVER_ADDRESS="$HOST_IP"
 export SERVER_PORT=8080
-export SERVER_FORWARD_HEADERS_STRATEGY=native
-export SPRINGDOC_API_DOCS_ENABLED=false
-export SPRINGDOC_SWAGGER_UI_ENABLED=false
 
 exec java -jar /app/app.jar

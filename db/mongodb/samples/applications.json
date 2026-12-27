@@ -24,7 +24,7 @@
         "name": "Biscuit",
         "species": "DOG",
         "breed": "Labrador Retriever Mix",
-        "photo": "animals/A812345/1.jpg"
+        "photo": "animals/S017/A812345/1.jpg"
       },
       "history": [
         { "status": "PENDING", "at": { "$date": "2025-12-15T09:12:00Z" }, "by": { "$oid": "6650a1f2c3b4d5e6f7a8b901" } }

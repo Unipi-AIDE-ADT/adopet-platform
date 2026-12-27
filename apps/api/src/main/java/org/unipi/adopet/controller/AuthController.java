@@ -2,10 +2,15 @@ package org.unipi.adopet.controller;
 
 import java.util.Set;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,7 +36,11 @@ public class AuthController {
 
     private final AuthService authService;
     private final AuthCookies authCookies;
-
+    @Operation(summary = "Register an adopter",
+            description = "Creates an adopter account. It does not sign the user in.")
+    @ApiResponse(responseCode = "201", description = "Account created")
+    @ApiResponse(responseCode = "400", description = "Some fields are invalid")
+    @ApiResponse(responseCode = "409", description = "The email is already registered")
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public MeResponse register(@Valid @RequestBody RegisterRequest request) {

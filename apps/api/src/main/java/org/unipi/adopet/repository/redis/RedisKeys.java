@@ -1,9 +1,20 @@
 package org.unipi.adopet.repository.redis;
+import java.time.Duration;
 
 public final class RedisKeys { 
     
     /** Namespace of every key, so Adopet can share a Redis server with other applications. */
     private static final String PREFIX = "adopet:";
+    // Redis key lifetimes
+    public static final Duration ANIMAL_TTL = Duration.ofMinutes(10);
+    public static final Duration SEARCH_TTL = Duration.ofMinutes(2);
+    public static final Duration MATCH_TTL = Duration.ofMinutes(30);
+    public static final Duration REC_TTL = Duration.ofMinutes(30);
+    public static final Duration DASHBOARD_TTL = Duration.ofMinutes(1);
+    public static final Duration ANALYTICS_TTL = Duration.ofHours(1);
+    public static final Duration PHOTO_URL_TTL = Duration.ofMinutes(15);
+    public static final Duration LOGIN_FAIL_TTL = Duration.ofMinutes(15);
+    public static final Duration REVIEW_LOCK_TTL = Duration.ofMinutes(5);
 
     public static final String SEARCH_GENERATION = PREFIX + "search:generation";
 

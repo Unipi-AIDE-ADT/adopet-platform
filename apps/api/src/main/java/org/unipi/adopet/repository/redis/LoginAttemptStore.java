@@ -30,10 +30,3 @@ public class LoginAttemptStore {
         redis.delete(RedisKeys.loginFail(email));
     }
 }
-
-
-
-// package org.unipi.adopet.repository.redis;
-
-// public class LoginAttemptStore {
-// }

@@ -1,8 +1,3 @@
-// package org.unipi.adopet.repository.redis;
-
-// public class DashboardCache {
-// }
-
 package org.unipi.adopet.repository.redis;
 
 import java.util.Map;

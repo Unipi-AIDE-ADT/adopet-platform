@@ -40,10 +40,3 @@ public class ReviewLockStore {
         redis.execute(RELEASE_IF_OWNER, List.of(RedisKeys.reviewLock(applicationId)), staffId);
     }
 }
-
-
-
-// package org.unipi.adopet.repository.redis;
-
-// public class ReviewLockStore {
-// }

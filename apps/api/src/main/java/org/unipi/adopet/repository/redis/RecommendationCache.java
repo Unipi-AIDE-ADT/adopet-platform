@@ -41,10 +41,3 @@ public class RecommendationCache {
         redis.delete(LISTS.stream().map(list -> RedisKeys.rec(userId, list)).toList());
     }
 }
-
-
-
-// package org.unipi.adopet.repository.redis;
-
-// public class RecommendationCache {
-// }

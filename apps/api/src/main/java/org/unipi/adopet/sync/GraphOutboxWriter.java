@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.model.GraphOutboxEntry;
@@ -15,6 +14,7 @@ import org.unipi.adopet.model.enums.AnimalStatus;
 import org.unipi.adopet.model.enums.GraphOutboxType;
 import org.unipi.adopet.model.enums.OutboxStatus;
 import org.unipi.adopet.model.enums.Trait;
+import org.unipi.adopet.repository.mongodb.GraphOutboxRepository;
 import org.unipi.adopet.util.AfterCommit;
 
 /** The only way services change Neo4j. Call it inside the service's @Transactional method. */
@@ -22,7 +22,7 @@ import org.unipi.adopet.util.AfterCommit;
 @RequiredArgsConstructor
 public class GraphOutboxWriter {
 
-    private final MongoTemplate mongo;
+    private final GraphOutboxRepository graphOutboxRepository;
     private final GraphOutboxProcessor processor;
 
     public void adopterUpserted(String adopterId, String name) {
@@ -66,7 +66,7 @@ public class GraphOutboxWriter {
     }
 
     private void queue(GraphOutboxType type, Map<String, Object> payload) {
-        GraphOutboxEntry saved = mongo.insert(GraphOutboxEntry.builder()
+        GraphOutboxEntry saved = graphOutboxRepository.insert(GraphOutboxEntry.builder()
                 .type(type)
                 .payload(payload)
                 .status(OutboxStatus.PENDING)

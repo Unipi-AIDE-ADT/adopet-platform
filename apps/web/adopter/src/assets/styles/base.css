@@ -147,6 +147,11 @@ input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
 .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
 .row-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; align-items: center; }
 
+/* messages under a form or a field */
+.form-error { color: #b42318; font-size: .9rem; margin: .2rem 0 .6rem; }
+.form-error:empty { margin: 0; }
+.field-error { color: #b42318; font-weight: 400; font-size: .84rem; }
+
 /* ---- phone ---- */
 @media (max-width: 720px) {
   .fgrid { grid-template-columns: 1fr; }

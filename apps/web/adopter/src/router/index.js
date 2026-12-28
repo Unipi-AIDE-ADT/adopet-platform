@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { addGuards } from './guards'
 import routes from './routes'
 
 const router = createRouter({
@@ -11,6 +12,8 @@ const router = createRouter({
     return { top: 0, behavior: 'instant' }
   },
 })
+
+addGuards(router)
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} · Adopet` : 'Adopet'

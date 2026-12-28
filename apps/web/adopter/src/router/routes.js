@@ -6,6 +6,13 @@ export default [
     meta: { title: 'Animals' },
   },
   {
+    path: '/animals/:id',
+    name: 'animal',
+    component: () => import('@/views/animal-detail/index.vue'),
+    props: true,
+    meta: { title: 'Animal' },
+  },
+  {
     path: '/auth',
     name: 'sign-in',
     component: () => import('@/views/auth/index.vue'),

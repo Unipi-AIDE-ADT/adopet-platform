@@ -59,6 +59,7 @@ apps/web/adopter/
     │   │       ├── PhotoGallery.vue
     │   │       ├── MatchBreakdown.vue
     │   │       ├── AnimalInfoTabs.vue      health, requirements, shelter
+    │   │       ├── ShelterInfo.vue
     │   │       └── AlsoLikedRow.vue
     │   ├── auth/                   sign in and register on one page
     │   │   ├── index.vue
@@ -103,6 +104,7 @@ apps/web/adopter/
     │   │   │   ├── AnimalCard.vue      discover, favorites, recommendation rows
     │   │   │   ├── AnimalGrid.vue
     │   │   │   ├── AnimalPhoto.vue
+    │   │   │   ├── AnimalRow.vue       animal detail, recommendation rows
     │   │   │   ├── MatchBadge.vue      cards, animal detail, compare
     │   │   │   └── SaveButton.vue      cards, animal detail
     │   │   ├── BaseButton.vue

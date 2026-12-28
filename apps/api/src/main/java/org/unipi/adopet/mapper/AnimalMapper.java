@@ -3,6 +3,8 @@ package org.unipi.adopet.mapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.unipi.adopet.dto.response.AnimalSummaryResponse;
+import org.unipi.adopet.dto.response.CompareResponse;
+import org.unipi.adopet.dto.response.MatchBreakdownResponse;
 import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.model.embedded.ShelterSummary;
 import org.unipi.adopet.repository.storage.PhotoStorage;
@@ -56,6 +58,12 @@ public class AnimalMapper {
             return null;
         }
         return photoStorage.url(animal.getPhotos().get(0));
+    }
+
+    public CompareResponse toCompare(Animal animal, MatchBreakdownResponse match) {
+        Medical medical = animal.getMedical() == null ? new Medical() : animal.getMedical();
+        return new CompareResponse(toSummary(animal), animal.getRequirements(),
+                medical.isVaccinated(), medical.isNeutered(), match);
     }
 
 }

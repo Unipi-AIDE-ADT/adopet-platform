@@ -4,13 +4,8 @@ import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.unipi.adopet.dto.response.CompareResponse;
 import org.unipi.adopet.dto.response.MatchResponse;
 import org.unipi.adopet.security.AuthenticatedUser;
 import org.unipi.adopet.security.CurrentUser;
@@ -40,5 +35,10 @@ public class FavoriteController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void unsave(@CurrentUser AuthenticatedUser user, @PathVariable String animalId) {
         favoriteService.unsave(user.id(), animalId);
+    }
+
+    @GetMapping("/compare")
+    public List<CompareResponse> compare(@CurrentUser AuthenticatedUser user, @RequestParam List<String> ids) {
+        return favoriteService.compare(user.id(), ids);
     }
 }

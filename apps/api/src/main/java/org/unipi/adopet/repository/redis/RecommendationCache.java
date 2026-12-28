@@ -21,16 +21,19 @@ public class RecommendationCache {
 
     public void save(String userId, String list, List<RecommendationResponse> items) {
         String key = RedisKeys.rec(userId, list);
-        redis.delete(key);
-        if (items.isEmpty()) {
-            return;
-        }
-        redis.opsForList().rightPushAll(key, items.stream().map(json::writeValueAsString).toList());
-        redis.expire(key, RedisKeys.REC_TTL);
+        List<String> values = items.stream().map(json::writeValueAsString).toList();
+        SafeCache.write(() -> {
+            redis.delete(key);
+            if (!values.isEmpty()) {
+                redis.opsForList().rightPushAll(key, values);
+                redis.expire(key, RedisKeys.REC_TTL);
+            }
+        });
     }
 
     public Optional<List<RecommendationResponse>> find(String userId, String list) {
-        List<String> values = redis.opsForList().range(RedisKeys.rec(userId, list), 0, -1);
+        List<String> values = SafeCache.read(
+                () -> redis.opsForList().range(RedisKeys.rec(userId, list), 0, -1), List.of());
         if (values == null || values.isEmpty()) {
             return Optional.empty();
         }
@@ -38,6 +41,6 @@ public class RecommendationCache {
     }
 
     public void evictAll(String userId) {
-        redis.delete(LISTS.stream().map(list -> RedisKeys.rec(userId, list)).toList());
+        SafeCache.write(() -> redis.delete(LISTS.stream().map(list -> RedisKeys.rec(userId, list)).toList()));
     }
 }

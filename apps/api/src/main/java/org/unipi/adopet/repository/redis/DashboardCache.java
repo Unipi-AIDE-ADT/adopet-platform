@@ -14,16 +14,18 @@ public class DashboardCache {
 
     public void save(String shelterId, Map<String, String> fields) {
         String key = RedisKeys.dashboard(shelterId);
-        redis.opsForHash().putAll(key, fields);
-        redis.expire(key, RedisKeys.DASHBOARD_TTL);
+        SafeCache.write(() -> {
+            redis.opsForHash().putAll(key, fields);
+            redis.expire(key, RedisKeys.DASHBOARD_TTL);
+        });
     }
 
     /** Empty map when nothing is cached. */
     public Map<Object, Object> find(String shelterId) {
-        return redis.opsForHash().entries(RedisKeys.dashboard(shelterId));
+        return SafeCache.read(() -> redis.opsForHash().entries(RedisKeys.dashboard(shelterId)), Map.of());
     }
 
     public void evict(String shelterId) {
-        redis.delete(RedisKeys.dashboard(shelterId));
+        SafeCache.write(() -> redis.delete(RedisKeys.dashboard(shelterId)));
     }
 }

@@ -7,6 +7,9 @@ import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.model.embedded.ShelterSummary;
 import org.unipi.adopet.repository.storage.PhotoStorage;
 import org.unipi.adopet.util.DateUtils;
+import java.util.List;
+import org.unipi.adopet.dto.response.AnimalDetailResponse;
+import org.unipi.adopet.model.embedded.Medical;
 
 @Component
 @RequiredArgsConstructor
@@ -29,6 +32,24 @@ public class AnimalMapper {
                 shelter == null ? null : shelter.getCity(),
                 firstPhotoUrl(animal), distanceKm);
     }
+    public AnimalDetailResponse toDetail(Animal animal, List<AnimalSummaryResponse> similar) {
+        ShelterSummary shelter = animal.getShelter();
+        Medical medical = animal.getMedical() == null ? new Medical() : animal.getMedical();
+        List<String> photoUrls = animal.getPhotos() == null ? List.of()
+                : animal.getPhotos().stream().map(photoStorage::url).toList();
+        return new AnimalDetailResponse(
+                animal.getId(), animal.getName(), animal.getSpecies(), animal.getBreed(), animal.getColor(),
+                animal.getSex(), animal.getSize(), DateUtils.ageMonths(animal.getBirthDate()),
+                animal.getStatus(), animal.getTraits(), animal.getDescription(),
+                shelter == null ? null : shelter.getId(),
+                shelter == null ? null : shelter.getName(),
+                shelter == null ? null : shelter.getCity(),
+                animal.getRequirements(), medical.isVaccinated(), medical.isNeutered(),
+                medical.getRecords() == null ? List.of() : medical.getRecords(),
+                photoUrls, animal.getVersion(), similar, null);
+    }
+
+
 
     private String firstPhotoUrl(Animal animal) {
         if (animal.getPhotos() == null || animal.getPhotos().isEmpty()) {
@@ -36,4 +57,5 @@ public class AnimalMapper {
         }
         return photoStorage.url(animal.getPhotos().get(0));
     }
+
 }

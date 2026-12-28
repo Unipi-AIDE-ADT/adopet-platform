@@ -17,7 +17,10 @@ const isSignedIn = computed(() => store.getters['auth/isSignedIn'])
   <div class="match">
     <template v-if="!match">
       <p class="score">No match yet</p>
-      <p v-if="isSignedIn" class="muted">Your home profile is not complete, so we can't compare it with what {{ name }} needs.</p>
+      <p v-if="isSignedIn" class="muted">
+        <RouterLink :to="{ name: 'profile-setup', query: { redirect: route.fullPath } }">Describe your home</RouterLink>
+        to see how well {{ name }} fits.
+      </p>
       <p v-else class="muted">
         <RouterLink :to="{ name: 'sign-in', query: { redirect: route.fullPath } }">Sign in</RouterLink>
         to see how well {{ name }} fits your home.

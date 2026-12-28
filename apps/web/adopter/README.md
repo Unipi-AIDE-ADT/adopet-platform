@@ -107,6 +107,11 @@ apps/web/adopter/
     │   │   │   ├── AnimalRow.vue       animal detail, recommendation rows
     │   │   │   ├── MatchBadge.vue      cards, animal detail, compare
     │   │   │   └── SaveButton.vue      cards, animal detail
+    │   │   ├── form/               fields shared by the wizards and the profile page
+    │   │   │   ├── SwitchField.vue
+    │   │   │   ├── ChoicePills.vue
+    │   │   │   ├── ChoiceCards.vue
+    │   │   │   └── HoursField.vue
     │   │   ├── BaseButton.vue
     │   │   ├── StepWizard.vue      used by both wizards
     │   │   ├── Pagination.vue
@@ -115,7 +120,8 @@ apps/web/adopter/
     │   ├── layout/
     │   │   ├── AppHeader.vue
     │   │   ├── BreedSearch.vue
-    │   │   └── AppFooter.vue
+    │   │   ├── AppFooter.vue
+    │   │   └── SplitPage.vue       sign-in page and profile wizard
     │   ├── views/
     │   │   └── NotFoundView.vue
     │   └── utils/
@@ -123,6 +129,7 @@ apps/web/adopter/
     │       ├── interceptors.js     request/response handling: errors, 401 → /auth
     │       ├── constants.js        species, sizes, traits (same values as the API enums)
     │       ├── formatters.js       age, distance, dates
+    │       ├── profile.js          home profile ↔ form
     │       └── location.js         the browser's position
     │
     └── assets/

@@ -45,3 +45,8 @@ export const EXPERIENCE_LEVELS = {
   INTERMEDIATE: 'Intermediate',
   EXPERT: 'Expert',
 }
+
+export const HOUSING_TYPES = {
+  APARTMENT: 'Apartment',
+  HOUSE: 'House',
+}

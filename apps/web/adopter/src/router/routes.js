@@ -25,6 +25,12 @@ export default [
     meta: { title: 'Create an account', bare: true, guestOnly: true },
   },
   {
+    path: '/profile/setup',
+    name: 'profile-setup',
+    component: () => import('@/views/profile-setup/index.vue'),
+    meta: { title: 'Your home', bare: true, requiresSignIn: true },
+  },
+  {
     path: '/:path(.*)*',
     name: 'not-found',
     component: () => import('@/shared/views/NotFoundView.vue'),

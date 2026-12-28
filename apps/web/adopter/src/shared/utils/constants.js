@@ -33,3 +33,15 @@ export const ANIMAL_STATUS = {
   ADOPTED: 'Adopted',
   CLOSED: 'Closed',
 }
+
+export const SEXES = {
+  MALE: 'Male',
+  FEMALE: 'Female',
+  UNKNOWN: 'Unknown',
+}
+
+export const EXPERIENCE_LEVELS = {
+  BEGINNER: 'Beginner',
+  INTERMEDIATE: 'Intermediate',
+  EXPERT: 'Expert',
+}

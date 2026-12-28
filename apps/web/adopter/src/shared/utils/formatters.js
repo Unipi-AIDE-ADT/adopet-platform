@@ -17,3 +17,9 @@ export function formatDistance(km) {
 export function formatAnimalCount(count) {
   return `${count.toLocaleString('en-GB')} ${count === 1 ? 'animal' : 'animals'}`
 }
+
+/** "2026-11-03T09:00:00Z" → "3 Nov 2026" */
+export function formatDate(isoDate) {
+  if (!isoDate) return 'No date'
+  return new Date(isoDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}

@@ -152,6 +152,15 @@ input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
 .form-error:empty { margin: 0; }
 .field-error { color: #b42318; font-weight: 400; font-size: .84rem; }
 
+/* list of names and values */
+.kv { display: grid; grid-template-columns: 10rem 1fr; gap: .5rem 1rem; margin: 0 0 1rem; }
+.kv dt { color: var(--muted); font-size: .92rem; }
+.kv dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .kv { grid-template-columns: 1fr; gap: .1rem; }
+  .kv dd { margin-bottom: .5rem; }
+}
+
 /* ---- phone ---- */
 @media (max-width: 720px) {
   .fgrid { grid-template-columns: 1fr; }

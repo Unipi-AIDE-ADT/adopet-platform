@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useStore } from 'vuex'
+import BreedSearch from './BreedSearch.vue'
 
 const route = useRoute()
 const store = useStore()
@@ -36,6 +37,8 @@ async function signOut() {
       </svg>
       Adopet
     </RouterLink>
+
+    <BreedSearch />
 
     <nav class="nav" aria-label="Account">
       <RouterLink v-if="!user" :to="signInLink">Sign in</RouterLink>

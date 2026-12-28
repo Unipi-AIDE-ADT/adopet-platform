@@ -14,14 +14,16 @@ public class AnimalCache {
     private final StringRedisTemplate redis;
 
     public Optional<String> find(String animalId) {
-        return Optional.ofNullable(redis.opsForValue().get(RedisKeys.animal(animalId)));
+        return SafeCache.read(
+                () -> Optional.ofNullable(redis.opsForValue().get(RedisKeys.animal(animalId))),
+                Optional.empty());
     }
 
     public void save(String animalId, String json) {
-        redis.opsForValue().set(RedisKeys.animal(animalId), json, RedisKeys.ANIMAL_TTL);
+        SafeCache.write(() -> redis.opsForValue().set(RedisKeys.animal(animalId), json, RedisKeys.ANIMAL_TTL));
     }
 
     public void evict(String animalId) {
-        redis.delete(RedisKeys.animal(animalId));
+        SafeCache.write(() -> redis.delete(RedisKeys.animal(animalId)));
     }
 }

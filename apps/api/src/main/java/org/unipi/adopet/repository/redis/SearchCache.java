@@ -13,16 +13,19 @@ public class SearchCache {
     private final StringRedisTemplate redis;
 
     public Optional<String> find(String filtersHash) {
-        return Optional.ofNullable(redis.opsForValue().get(RedisKeys.search(generation(), filtersHash)));
+        return SafeCache.read(
+                () -> Optional.ofNullable(redis.opsForValue().get(RedisKeys.search(generation(), filtersHash))),
+                Optional.empty());
     }
 
     public void save(String filtersHash, String pageJson) {
-        redis.opsForValue().set(RedisKeys.search(generation(), filtersHash), pageJson, RedisKeys.SEARCH_TTL);
+        SafeCache.write(() -> redis.opsForValue()
+                .set(RedisKeys.search(generation(), filtersHash), pageJson, RedisKeys.SEARCH_TTL));
     }
 
     /** Makes every cached search page unreachable at once. */
     public void invalidateAll() {
-        redis.opsForValue().increment(RedisKeys.SEARCH_GENERATION);
+        SafeCache.write(() -> redis.opsForValue().increment(RedisKeys.SEARCH_GENERATION));
     }
 
     private long generation() {

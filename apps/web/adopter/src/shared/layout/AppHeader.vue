@@ -1,5 +1,30 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { computed, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { useStore } from 'vuex'
+
+const route = useRoute()
+const store = useStore()
+
+const user = computed(() => store.state.auth.user)
+const firstName = computed(() => user.value?.name.split(' ')[0])
+const signInLink = computed(() => ({
+  name: 'sign-in',
+  query: route.path === '/' ? {} : { redirect: route.fullPath },
+}))
+
+const signOutError = ref('')
+
+async function signOut() {
+  signOutError.value = ''
+  try {
+    await store.dispatch('auth/signOut')
+    // Loads the app again, so nothing of this user stays in memory.
+    window.location.assign('/')
+  } catch (error) {
+    signOutError.value = error.message
+  }
+}
 </script>
 
 <template>
@@ -11,5 +36,14 @@ import { RouterLink } from 'vue-router'
       </svg>
       Adopet
     </RouterLink>
+
+    <nav class="nav" aria-label="Account">
+      <RouterLink v-if="!user" :to="signInLink">Sign in</RouterLink>
+      <template v-else>
+        <span v-if="signOutError" class="field-error" role="alert">{{ signOutError }}</span>
+        <span class="nm">{{ firstName }}</span>
+        <button type="button" class="texty" @click="signOut">Sign out</button>
+      </template>
+    </nav>
   </header>
 </template>

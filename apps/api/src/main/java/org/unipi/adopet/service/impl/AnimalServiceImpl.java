@@ -16,6 +16,7 @@ import org.unipi.adopet.dto.request.AnimalSearchRequest;
 import org.unipi.adopet.dto.response.AnimalDetailResponse;
 import org.unipi.adopet.dto.response.AnimalSummaryResponse;
 import org.unipi.adopet.dto.response.PageResponse;
+import org.unipi.adopet.dto.response.RecommendationResponse;
 import org.unipi.adopet.mapper.AnimalMapper;
 import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.model.User;
@@ -53,13 +54,9 @@ public class AnimalServiceImpl implements AnimalService {
 
     @Override
     public PageResponse<AnimalSummaryResponse> search(AnimalSearchRequest filters, Pageable pageable) {
-         if (filters.hasDistance()) {
-            return PageResponse.from(animalRepository.searchNear(filters, pageable)
-                    .map(a -> animalMapper.toSummary(a, a.getDistance())));
-        }
         if (filters.hasDistance()) {
             return PageResponse.from(animalRepository.searchNear(filters, pageable)
-                    .map(r -> animalMapper.toSummary(r.getContent(), r.getDistance().getValue())));
+                    .map(a -> animalMapper.toSummary(a.getContent(), a.getDistance().getValue())));
         }
         boolean cacheable = pageable.getPageNumber() < AnimalRepository.CACHED_PAGES;
         String hash = DigestUtils.md5DigestAsHex((filters + "|" + pageable).getBytes(StandardCharsets.UTF_8));
@@ -121,5 +118,4 @@ public class AnimalServiceImpl implements AnimalService {
                 .collect(Collectors.toMap(Animal::getId, Function.identity()));
         return ids.stream().filter(byId::containsKey).map(id -> animalMapper.toSummary(byId.get(id))).toList();
     }
-
 }

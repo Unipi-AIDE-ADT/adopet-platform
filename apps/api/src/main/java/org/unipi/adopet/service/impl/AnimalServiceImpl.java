@@ -1,6 +1,7 @@
 package org.unipi.adopet.service.impl;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -84,9 +85,16 @@ public class AnimalServiceImpl implements AnimalService {
             return publicPart;
         }
         AdopterProfile home = userRepository.findById(user.id()).map(User::getAdopterProfile).orElse(null);
-        Animal animal = animalRepository.findById(animalId)
-                .orElseThrow(() -> new NotFoundException("Animal " + animalId + " not found"));
-        return publicPart.withMatch(calculator.score(home, animal).orElse(null));
+        return publicPart.withMatch(calculator.score(home, forScoring(publicPart)).orElse(null));
+    }
+
+    /** The fields the match calculation needs, taken from the cached page. */
+    private static Animal forScoring(AnimalDetailResponse page) {
+        return Animal.builder()
+                .species(page.species()).size(page.size()).traits(page.traits())
+                .requirements(page.requirements())
+                .birthDate(page.ageMonths() == null ? null : LocalDate.now().minusMonths(page.ageMonths()))
+                .build();
     }
 
     private AnimalDetailResponse buildPublicPart(String animalId) {

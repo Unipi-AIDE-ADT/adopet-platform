@@ -31,6 +31,10 @@ public class AnimalServiceImpl implements AnimalService {
 
     @Override
     public PageResponse<AnimalSummaryResponse> search(AnimalSearchRequest filters, Pageable pageable) {
+        if (filters.hasDistance()) {
+            return PageResponse.from(animalRepository.searchNear(filters, pageable)
+                    .map(r -> animalMapper.toSummary(r.getContent(), r.getDistance().getValue())));
+        }
         boolean cacheable = pageable.getPageNumber() < AnimalRepository.CACHED_PAGES;
         String hash = DigestUtils.md5DigestAsHex((filters + "|" + pageable).getBytes(StandardCharsets.UTF_8));
         if (cacheable) {
@@ -46,4 +50,5 @@ public class AnimalServiceImpl implements AnimalService {
         }
         return page;
     }
+
 }

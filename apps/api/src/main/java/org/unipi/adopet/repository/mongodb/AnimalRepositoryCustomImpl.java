@@ -7,8 +7,15 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.geo.Circle;
+import org.springframework.data.geo.Distance;
+import org.springframework.data.geo.GeoResult;
+import org.springframework.data.geo.Metrics;
+import org.springframework.data.geo.Point;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.NearQuery;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.support.PageableExecutionUtils;
 import org.unipi.adopet.config.MongoReadProperties;
@@ -18,6 +25,8 @@ import org.unipi.adopet.util.Statuses;
 
 @RequiredArgsConstructor
 public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
+
+    private static final double EARTH_RADIUS_KM = 6378.1;
 
     private final MongoTemplate mongo;
     private final MongoReadProperties readProperties;
@@ -32,6 +41,24 @@ public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
             Query count = Query.of(query).limit(-1).skip(-1);
             useListPreference(count, pageable);                         // Query.of does not copy it
             return mongo.count(count, Animal.class);
+        });
+    }
+
+    @Override
+    public Page<GeoResult<Animal>> searchNear(AnimalSearchRequest f, Pageable pageable) {
+        NearQuery near = NearQuery.near(new GeoJsonPoint(f.lng(), f.lat()))
+                .maxDistance(new Distance(f.distanceKm(), Metrics.KILOMETERS))
+                .inKilometers()
+                .spherical(true)
+                .query(new Query(new Criteria().andOperator(parts(f))))
+                .with(pageable);
+        List<GeoResult<Animal>> content = mongo.query(Animal.class).near(near).all().getContent();
+
+        return PageableExecutionUtils.getPage(content, pageable, () -> {
+            List<Criteria> parts = parts(f);
+            parts.add(Criteria.where("shelter.location").withinSphere(
+                    new Circle(new Point(f.lng(), f.lat()), f.distanceKm() / EARTH_RADIUS_KM)));
+            return mongo.count(new Query(new Criteria().andOperator(parts)), Animal.class);
         });
     }
 

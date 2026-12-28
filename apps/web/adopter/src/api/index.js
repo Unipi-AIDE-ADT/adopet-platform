@@ -1,3 +1,5 @@
+import animals from './animals'
 import auth from './auth'
+import breeds from './breeds'
 
-export default { auth }
+export default { animals, auth, breeds }

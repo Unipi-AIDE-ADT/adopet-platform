@@ -1,0 +1,35 @@
+// The API's fixed lists (its Java enums) with the words shown to users. Keep both in step.
+
+export const SPECIES = {
+  DOG: 'Dog',
+  CAT: 'Cat',
+  RABBIT: 'Rabbit',
+  BIRD: 'Bird',
+  OTHER: 'Other',
+}
+
+export const SIZES = {
+  SMALL: 'Small',
+  MEDIUM: 'Medium',
+  LARGE: 'Large',
+}
+
+export const TRAITS = {
+  GOOD_WITH_CHILDREN: 'Good with children',
+  GOOD_WITH_PETS: 'Good with other pets',
+  APARTMENT_FRIENDLY: 'Apartment friendly',
+  HOUSE_TRAINED: 'House trained',
+  AFFECTIONATE: 'Affectionate',
+  CALM: 'Calm',
+  ENERGETIC: 'Energetic',
+  INDEPENDENT: 'Independent',
+  PLAYFUL: 'Playful',
+  SHY: 'Shy',
+}
+
+export const ANIMAL_STATUS = {
+  AVAILABLE: 'Available',
+  RESERVED: 'Reserved',
+  ADOPTED: 'Adopted',
+  CLOSED: 'Closed',
+}

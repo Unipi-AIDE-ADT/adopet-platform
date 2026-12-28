@@ -48,8 +48,10 @@ apps/web/adopter/
     ├── views/                      one folder per page, the page itself is index.vue
     │   ├── discover/               browse with filters, For you row
     │   │   ├── index.vue
+    │   │   ├── filters.js              filters ↔ address ↔ API parameters
     │   │   └── components/
     │   │       ├── AnimalFilters.vue
+    │   │       ├── FilterChips.vue
     │   │       └── ForYouRow.vue
     │   ├── animal-detail/          animal profile
     │   │   ├── index.vue
@@ -100,6 +102,7 @@ apps/web/adopter/
     │   │   ├── animal/             Adopet components
     │   │   │   ├── AnimalCard.vue      discover, favorites, recommendation rows
     │   │   │   ├── AnimalGrid.vue
+    │   │   │   ├── AnimalPhoto.vue
     │   │   │   ├── MatchBadge.vue      cards, animal detail, compare
     │   │   │   └── SaveButton.vue      cards, animal detail
     │   │   ├── BaseButton.vue
@@ -109,6 +112,7 @@ apps/web/adopter/
     │   │   └── EmptyState.vue
     │   ├── layout/
     │   │   ├── AppHeader.vue
+    │   │   ├── BreedSearch.vue
     │   │   └── AppFooter.vue
     │   ├── views/
     │   │   └── NotFoundView.vue
@@ -116,7 +120,8 @@ apps/web/adopter/
     │       ├── http.js             configured axios instance: base URL, cookies, timeout
     │       ├── interceptors.js     request/response handling: errors, 401 → /auth
     │       ├── constants.js        species, sizes, traits (same values as the API enums)
-    │       └── formatters.js       age, distance, dates
+    │       ├── formatters.js       age, distance, dates
+    │       └── location.js         the browser's position
     │
     └── assets/
         ├── styles/

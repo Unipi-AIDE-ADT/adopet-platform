@@ -7,9 +7,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
 import org.unipi.adopet.dto.response.MatchResponse;
@@ -32,7 +29,6 @@ public class MatchServiceImpl implements MatchService {
 
     private final UserRepository userRepository;
     private final AnimalRepository animalRepository;
-    private final MongoTemplate mongo;
     private final MatchListStore matchListStore;
     private final MatchScoreCalculator calculator;
     private final AnimalMapper animalMapper;
@@ -63,11 +59,8 @@ public class MatchServiceImpl implements MatchService {
         if (!MatchScoreCalculator.isComplete(home)) {
             throw new ConflictException("Complete your home profile to see your matches");
         }
-        Query adoptable = new Query(Criteria.where("status").in(Statuses.ADOPTABLE));
-        adoptable.fields().include("species", "size", "birthDate", "traits", "requirements");
-
         Map<String, Double> scores = new HashMap<>();
-        for (Animal animal : mongo.find(adoptable, Animal.class)) {
+        for (Animal animal : animalRepository.findForScoring(Statuses.ADOPTABLE)) {
             calculator.score(home, animal)
                     .filter(result -> !result.excluded())
                     .ifPresent(result -> scores.put(animal.getId(), (double) result.score()));

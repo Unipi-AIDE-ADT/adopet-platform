@@ -5,16 +5,12 @@ import java.util.Map;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.neo4j.core.Neo4jClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.unipi.adopet.model.GraphOutboxEntry;
 import org.unipi.adopet.model.enums.OutboxStatus;
+import org.unipi.adopet.repository.mongodb.GraphOutboxRepository;
 
 /** Applies graph_outbox entries to Neo4j. Every statement is safe to run more than once. */
 @Slf4j
@@ -24,27 +20,22 @@ public class GraphOutboxProcessor {
 
     private static final int MAX_ATTEMPTS = 10;
 
-    private final MongoTemplate mongo;
+    private final GraphOutboxRepository graphOutboxRepository;
     private final Neo4jClient neo4j;
 
     /** Called right after commit, and by the retry job. Never throws. */
     public void tryProcess(String entryId) {
-        GraphOutboxEntry entry = mongo.findById(entryId, GraphOutboxEntry.class);
+        GraphOutboxEntry entry = graphOutboxRepository.findById(entryId).orElse(null);
         if (entry == null || entry.getStatus() != OutboxStatus.PENDING) {
             return;
         }
-        Query byId = Query.query(Criteria.where("_id").is(entryId));
         try {
             apply(entry);
-            mongo.updateFirst(byId,
-                    new Update().set("status", OutboxStatus.DONE).set("processedAt", Instant.now()),
-                    GraphOutboxEntry.class);
+            graphOutboxRepository.markDone(entryId, Instant.now());
         } catch (RuntimeException e) {
             int attempts = entry.getAttempts() + 1;
             OutboxStatus next = attempts >= MAX_ATTEMPTS ? OutboxStatus.FAILED : OutboxStatus.PENDING;
-            mongo.updateFirst(byId,
-                    new Update().set("attempts", attempts).set("status", next).set("lastError", String.valueOf(e.getMessage())),
-                    GraphOutboxEntry.class);
+            graphOutboxRepository.recordFailure(entryId, next, attempts, String.valueOf(e.getMessage()));
             log.warn("Graph sync failed for {} ({}), attempt {}: {}", entryId, entry.getType(), attempts, e.getMessage());
         }
     }
@@ -52,14 +43,9 @@ public class GraphOutboxProcessor {
     /** Picks up whatever the "try now" missed: Neo4j was down, or the API stopped after a commit. */
     @Scheduled(fixedDelayString = "${adopet.graph-sync.interval-ms}")
     public void retryPending() {
-        Query query = Query.query(Criteria.where("status").is(OutboxStatus.PENDING)
-                        .and("createdAt").lt(Instant.now().minusSeconds(2)))
-                .with(Sort.by("createdAt"))
-                .limit(200);
-        query.fields().include("_id");
-        for (GraphOutboxEntry entry : mongo.find(query, GraphOutboxEntry.class)) {
-            tryProcess(entry.getId());
-        }
+        graphOutboxRepository.findTop200ByStatusAndCreatedAtBeforeOrderByCreatedAt(
+                        OutboxStatus.PENDING, Instant.now().minusSeconds(2))
+                .forEach(entry -> tryProcess(entry.getId()));
     }
 
     private void apply(GraphOutboxEntry entry) {

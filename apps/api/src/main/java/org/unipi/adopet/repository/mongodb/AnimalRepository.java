@@ -1,11 +1,21 @@
 package org.unipi.adopet.repository.mongodb;
 
+import java.util.Collection;
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 import org.unipi.adopet.model.Animal;
+import org.unipi.adopet.model.enums.AnimalStatus;
 
 public interface AnimalRepository extends MongoRepository<Animal, String>, AnimalRepositoryCustom {
 
     Page<Animal> findByShelterId(String shelterId, Pageable pageable);
+
+    /** Loads only the fields MatchScoreCalculator needs. */
+    @Query(value = "{ 'status': { '$in': ?0 } }",
+            fields = "{ 'species': 1, 'size': 1, 'birthDate': 1, 'traits': 1, 'requirements': 1 }")
+    List<Animal> findForScoring(Collection<AnimalStatus> statuses);
 }

@@ -3,17 +3,16 @@ package org.unipi.adopet.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.unipi.adopet.dto.request.SubmitApplicationRequest;
+import org.unipi.adopet.dto.response.ApplicationResponse;
 import org.unipi.adopet.dto.response.SubmitApplicationResponse;
 import org.unipi.adopet.security.AuthenticatedUser;
 import org.unipi.adopet.security.CurrentUser;
 import org.unipi.adopet.service.ApplicationService;
 import org.unipi.adopet.util.ApiPaths;
+
+import java.util.List;
 
 @RestController
 @RequestMapping(ApiPaths.PUBLIC)
@@ -28,4 +27,16 @@ public class AdopterApplicationController {
                                             @Valid @RequestBody SubmitApplicationRequest request) {
         return applicationService.submit(user.id(), request);
     }
+
+    @GetMapping("/applications")
+    public List<ApplicationResponse> mine(@CurrentUser AuthenticatedUser user) {
+        return applicationService.mine(user.id());
+    }
+
+    @PostMapping("/applications/{id}/withdraw")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void withdraw(@CurrentUser AuthenticatedUser user, @PathVariable String id) {
+        applicationService.withdraw(user.id(), id);
+    }
+
 }

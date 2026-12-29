@@ -31,6 +31,18 @@ export default [
     meta: { title: 'Your home', bare: true, requiresSignIn: true },
   },
   {
+    path: '/saved',
+    name: 'favorites',
+    component: () => import('@/views/favorites/index.vue'),
+    meta: { title: 'Saved animals', requiresSignIn: true },
+  },
+  {
+    path: '/compare',
+    name: 'compare',
+    component: () => import('@/views/compare/index.vue'),
+    meta: { title: 'Compare', requiresSignIn: true },
+  },
+  {
     path: '/:path(.*)*',
     name: 'not-found',
     component: () => import('@/shared/views/NotFoundView.vue'),

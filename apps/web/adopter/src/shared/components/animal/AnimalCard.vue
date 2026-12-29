@@ -5,6 +5,7 @@ import { ANIMAL_STATUS, SIZES, TRAITS } from '@/shared/utils/constants'
 import { formatAge, formatDistance } from '@/shared/utils/formatters'
 import AnimalPhoto from './AnimalPhoto.vue'
 import MatchBadge from './MatchBadge.vue'
+import SaveButton from './SaveButton.vue'
 
 const props = defineProps({
   animal: { type: Object, required: true },    // with matchScore when the list knows it
@@ -39,6 +40,7 @@ const place = computed(() => {
       </ul>
       <p v-if="note" class="note">{{ note }}</p>
     </div>
+    <SaveButton :id="animal.id" class="heart-place" :name="animal.name" />
   </article>
 </template>
 
@@ -51,6 +53,7 @@ const place = computed(() => {
 .ribbon.reserved { color: var(--warn); }
 .ribbon.adopted, .ribbon.closed { color: var(--muted); }
 .badge { position: absolute; right: 1.1rem; bottom: -1.7rem; }
+.heart-place { position: absolute; top: 1rem; right: 1rem; z-index: 1; }
 .body { padding: 1rem; display: flex; flex-direction: column; gap: .3rem; flex: 1; min-width: 0; }
 h3 { margin: 0; font-size: 1.65rem; line-height: 1; overflow-wrap: anywhere; }
 .beside { padding-right: 3.7rem; }
@@ -68,7 +71,7 @@ h3 a:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 3px
 .wide { display: grid; grid-template-columns: 180px minmax(0, 1fr); }
 .wide .media { padding: .5rem; }
 .wide .badge { right: 1rem; bottom: 1rem; }
-.wide .beside { padding-right: 0; }
+.wide h3 { padding-right: 3rem; }
 .wide .body { padding: 1rem 1.2rem; }
 @media (max-width: 959px) { .wide { grid-template-columns: 130px minmax(0, 1fr); } }
 </style>

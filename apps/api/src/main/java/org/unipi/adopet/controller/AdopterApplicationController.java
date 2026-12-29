@@ -38,5 +38,10 @@ public class AdopterApplicationController {
     public void withdraw(@CurrentUser AuthenticatedUser user, @PathVariable String id) {
         applicationService.withdraw(user.id(), id);
     }
+    @GetMapping("/adoptions")
+    public List<ApplicationResponse> adoptions(@CurrentUser AuthenticatedUser user) {
+        return applicationService.adoptions(user.id());
+    }
+
 
 }

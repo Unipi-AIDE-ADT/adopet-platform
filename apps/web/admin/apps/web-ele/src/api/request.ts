@@ -1,115 +1,91 @@
-/**
- * 该文件可自行根据业务逻辑进行调整
- */
-import type { RequestClientOptions } from '@vben/request';
-
 import { useAppConfig } from '@vben/hooks';
-import { i18n } from '@vben/locales';
-import { preferences } from '@vben/preferences';
-import {
-  authenticateResponseInterceptor,
-  defaultResponseInterceptor,
-  errorMessageResponseInterceptor,
-  RequestClient,
-} from '@vben/request';
-import { useAccessStore } from '@vben/stores';
+import { RequestClient } from '@vben/request';
 
 import { ElMessage } from 'element-plus';
 
 import { useAuthStore } from '#/store';
 
-import { refreshTokenApi } from './core';
+import { refreshApi } from './core/auth';
 
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
-function createRequestClient(baseURL: string, options?: RequestClientOptions) {
+const MESSAGES: Record<number, string> = {
+  401: 'Please sign in to continue.',
+  403: 'You are not allowed to do this.',
+  404: 'This was not found.',
+  413: 'This file is too large.',
+};
+
+/** One readable sentence for the user. The API explains its own refusals in "detail". */
+function toMessage(error: any): string {
+  if (!error.response) {
+    return 'Adopet cannot be reached. Check your connection and try again.';
+  }
+  const { data, status } = error.response;
+  const known = status < 500 && (data?.detail ?? MESSAGES[status]);
+  return known || 'Something went wrong on our side. Please try again.';
+}
+
+function createClient() {
   const client = new RequestClient({
-    ...options,
-    baseURL,
+    baseURL: `${apiURL}/v1`,
+    // Lists are sent as traits=CALM&traits=SHY, the form Spring reads.
+    paramsSerializer: 'repeat',
+    timeout: 15_000,
+    withCredentials: true,
   });
-
-  /**
-   * 重新认证逻辑
-   */
-  async function doReAuthenticate() {
-    console.warn('Access token or refresh token is invalid or expired. ');
-    const accessStore = useAccessStore();
-    const authStore = useAuthStore();
-    accessStore.setAccessToken(null);
-    if (
-      preferences.app.loginExpiredMode === 'modal' &&
-      accessStore.isAccessChecked
-    ) {
-      accessStore.setLoginExpired(true);
-    } else {
-      await authStore.logout();
-    }
-  }
-
-  /**
-   * 刷新token逻辑
-   */
-  async function doRefreshToken() {
-    const accessStore = useAccessStore();
-    const resp = await refreshTokenApi();
-    const newToken = resp.data;
-    accessStore.setAccessToken(newToken);
-    return newToken;
-  }
-
-  function formatToken(token: null | string) {
-    return token ? `Bearer ${token}` : null;
-  }
-
-  // 请求头处理
-  client.addRequestInterceptor({
-    fulfilled: async (config) => {
-      const accessStore = useAccessStore();
-
-      config.headers.Authorization = formatToken(accessStore.accessToken);
-      config.headers['Accept-Language'] =
-        i18n.global.locale.value || preferences.app.locale;
-      return config;
+  client.addResponseInterceptor({
+    fulfilled: (response) => response.data,
+    rejected: (error) => {
+      error.message = toMessage(error);
+      throw error;
     },
   });
-
-  // 处理返回的响应数据格式
-  client.addResponseInterceptor(
-    defaultResponseInterceptor({
-      codeField: 'code',
-      dataField: 'data',
-      successCode: 0,
-    }),
-  );
-
-  // token过期的处理
-  client.addResponseInterceptor(
-    authenticateResponseInterceptor({
-      client,
-      doReAuthenticate,
-      doRefreshToken,
-      enableRefreshToken: preferences.app.enableRefreshToken,
-      formatToken,
-    }),
-  );
-
-  // 通用的错误处理,如果没有进入上面的错误处理逻辑，就会进入这里
-  client.addResponseInterceptor(
-    errorMessageResponseInterceptor((msg: string, error) => {
-      // 这里可以根据业务进行定制,你可以拿到 error 内的信息进行定制化处理，根据不同的 code 做不同的提示，而不是直接使用 message.error 提示 msg
-      // 当前mock接口返回的错误字段是 error 或者 message
-      const responseData = error?.response?.data ?? {};
-      const errorMessage = responseData?.error ?? responseData?.message ?? '';
-      // 如果没有错误信息，则会根据状态码进行提示
-      ElMessage.error(errorMessage || msg);
-    }),
-  );
-
   return client;
 }
 
-export const requestClient = createRequestClient(apiURL, {
-  responseReturn: 'data',
+/** For signing in and out. The caller shows the error. */
+export const authClient = createClient();
+
+/** For everything else: keeps the session alive and shows errors as a message. */
+export const requestClient = createClient();
+
+let renewing: null | Promise<unknown> = null;
+
+/** Requests that fail at the same time share one renewal. */
+function renewSession() {
+  renewing ??= refreshApi().finally(() => {
+    renewing = null;
+  });
+  return renewing;
+}
+
+// 401 means that the access token (15 minutes) has expired: get a new one and send the request again.
+requestClient.addResponseInterceptor({
+  rejected: async (error) => {
+    if (error.response?.status !== 401 || error.config.sentAgain) {
+      throw error;
+    }
+    try {
+      await renewSession();
+    } catch (renewError: any) {
+      if (renewError.response?.status === 401) {
+        renewError.message = 'Your session has ended. Please sign in again.';
+        await useAuthStore().endSession();
+      }
+      throw renewError;
+    }
+    const again = { ...error.config, sentAgain: true };
+    return requestClient.request(again.url, again);
+  },
 });
 
-export const baseRequestClient = new RequestClient({ baseURL: apiURL });
+requestClient.addResponseInterceptor({
+  rejected: (error) => {
+    if (!error.shown) {
+      error.shown = true;
+      ElMessage.error({ grouping: true, message: error.message });
+    }
+    throw error;
+  },
+});

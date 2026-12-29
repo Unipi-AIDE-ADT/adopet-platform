@@ -1,39 +1,33 @@
-<script setup lang="ts">
-import { computed, ref } from 'vue';
+<script lang="ts" setup>
+import { computed } from 'vue';
 
-import { Profile } from '@vben/common-ui';
+import { Page } from '@vben/common-ui';
 import { useUserStore } from '@vben/stores';
+
+import { ElCard, ElDescriptions, ElDescriptionsItem } from 'element-plus';
 
 import { $t } from '#/locales';
 
-import ProfileBase from './base-setting.vue';
-import ProfilePasswordSetting from './password-setting.vue';
+defineOptions({ name: 'ProfileView' });
 
 const userStore = useUserStore();
-
-const tabsValue = ref<string>('basic');
-
-const tabs = computed(() => [
-  {
-    label: $t('page.profile.basic'),
-    value: 'basic',
-  },
-  {
-    label: $t('page.profile.password'),
-    value: 'password',
-  },
-]);
+const user = computed(() => userStore.userInfo);
 </script>
+
 <template>
-  <Profile
-    v-model:model-value="tabsValue"
+  <Page
+    description="A super admin can change your role or shelter"
     :title="$t('page.auth.profile')"
-    :user-info="userStore.userInfo"
-    :tabs="tabs"
   >
-    <template #content>
-      <ProfileBase v-if="tabsValue === 'basic'" />
-      <ProfilePasswordSetting v-if="tabsValue === 'password'" />
-    </template>
-  </Profile>
+    <ElCard v-if="user" shadow="never">
+      <ElDescriptions :column="1" label-width="90">
+        <ElDescriptionsItem label="Name">{{ user.realName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="Email">{{ user.username }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="Role">{{ user.desc }}</ElDescriptionsItem>
+        <ElDescriptionsItem v-if="user.shelterName" label="Shelter">
+          {{ user.shelterName }}
+        </ElDescriptionsItem>
+      </ElDescriptions>
+    </ElCard>
+  </Page>
 </template>

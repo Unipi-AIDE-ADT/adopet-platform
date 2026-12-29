@@ -1,55 +1,32 @@
-import { baseRequestClient, requestClient } from '#/api/request';
+import { authClient } from '#/api/request';
 
 export namespace AuthApi {
-  /** 登录接口参数 */
+  /** The signed-in user. Shelter staff have a shelter, super admins do not. */
+  export interface Me {
+    email: string;
+    id: string;
+    name: string;
+    role: 'ADMIN' | 'ADOPTER' | 'STAFF';
+    shelterId: null | string;
+    shelterName: null | string;
+  }
+
   export interface LoginParams {
-    password?: string;
-    username?: string;
-  }
-
-  /** 登录接口返回值 */
-  export interface LoginResult {
-    accessToken: string;
-  }
-
-  export interface RefreshTokenResult {
-    data: string;
-    status: number;
+    email: string;
+    password: string;
   }
 }
 
-/**
- * 登录
- */
-export async function loginApi(data: AuthApi.LoginParams) {
-  return requestClient.post<AuthApi.LoginResult>('/auth/login', data);
+/** Only for staff and super admins; an adopter gets 401. */
+export function loginApi(data: AuthApi.LoginParams) {
+  return authClient.post<AuthApi.Me>('/auth/console/login', data);
 }
 
-/**
- * 刷新accessToken
- */
-export async function refreshTokenApi() {
-  return baseRequestClient.post<AuthApi.RefreshTokenResult>(
-    '/auth/refresh',
-    undefined,
-    {
-      withCredentials: true,
-    },
-  );
+/** Gets a new access token. 401 when nobody is signed in. */
+export function refreshApi() {
+  return authClient.post<AuthApi.Me>('/auth/refresh');
 }
 
-/**
- * 退出登录
- */
-export async function logoutApi() {
-  return baseRequestClient.post('/auth/logout', undefined, {
-    withCredentials: true,
-  });
-}
-
-/**
- * 获取用户权限码
- */
-export async function getAccessCodesApi() {
-  return requestClient.get<string[]>('/auth/codes');
+export function logoutApi() {
+  return authClient.post<void>('/auth/logout');
 }

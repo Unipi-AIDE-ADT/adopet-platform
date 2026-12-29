@@ -17,7 +17,8 @@ const formSchema = computed((): VbenFormSchema[] => {
     {
       component: 'VbenInput',
       componentProps: {
-        placeholder: $t('page.auth.emailTip'),
+        'aria-label': $t('page.auth.email'),
+        placeholder: $t('page.auth.email'),
       },
       fieldName: 'email',
       label: $t('page.auth.email'),
@@ -26,6 +27,7 @@ const formSchema = computed((): VbenFormSchema[] => {
     {
       component: 'VbenInputPassword',
       componentProps: {
+        'aria-label': $t('authentication.password'),
         placeholder: $t('authentication.password'),
       },
       fieldName: 'password',
@@ -44,7 +46,10 @@ const formSchema = computed((): VbenFormSchema[] => {
     :show-forget-password="false"
     :show-qrcode-login="false"
     :show-register="false"
+    :show-remember-me="false"
     :show-third-party-login="false"
+    sub-title="Sign in with your shelter or super admin account"
+    title="Sign in"
     @submit="authStore.authLogin"
   />
 </template>

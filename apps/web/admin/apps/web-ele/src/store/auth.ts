@@ -1,125 +1,103 @@
 import type { Recordable, UserInfo } from '@vben/types';
 
+import type { AuthApi } from '#/api';
+
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { LOGIN_PATH } from '@vben/constants';
-import { preferences } from '@vben/preferences';
-import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
+import { resetAllStores, useUserStore } from '@vben/stores';
 
-import { ElNotification } from 'element-plus';
+import { ElMessage } from 'element-plus';
 import { defineStore } from 'pinia';
 
-import { getAccessCodesApi, getUserInfoApi, loginApi, logoutApi } from '#/api';
-import { $t } from '#/locales';
+import { loginApi, logoutApi, refreshApi } from '#/api';
+import { ROLES } from '#/constants/roles';
+import { initialsAvatar } from '#/utils/avatar';
+
+/** The API's user in the form that Vben's layout and menu use. Null for an adopter. */
+function toUserInfo(me: AuthApi.Me): null | UserInfo {
+  const role = ROLES[me.role];
+  if (!role) return null;
+  return {
+    avatar: initialsAvatar(me.name),
+    desc: role.label,
+    homePath: role.homePath,
+    realName: me.name,
+    roles: [me.role],
+    shelterId: me.shelterId,
+    shelterName: me.shelterName,
+    token: '',
+    userId: me.id,
+    username: me.email,
+  };
+}
+
+/** Only addresses inside the console: "/animals" is fine, "//other-site.com" is not. */
+export function safeRedirect(path: unknown) {
+  return typeof path === 'string' && /^\/(?![/\\])/.test(path) ? path : null;
+}
 
 export const useAuthStore = defineStore('auth', () => {
-  const accessStore = useAccessStore();
   const userStore = useUserStore();
   const router = useRouter();
 
   const loginLoading = ref(false);
 
-  /**
-   * 异步处理登录操作
-   * Asynchronously handle the login process
-   * @param params 登录表单数据
-   */
-  async function authLogin(
-    params: Recordable<any>,
-    onSuccess?: () => Promise<void> | void,
-  ) {
-    // 异步处理用户登录操作并获取 accessToken
-    let userInfo: null | UserInfo = null;
+  /** Asks the API whether this browser is still signed in. Null when it is not. */
+  async function restore() {
     try {
-      loginLoading.value = true;
-      const { accessToken } = await loginApi(params);
-
-      // 如果成功获取到 accessToken
-      if (accessToken) {
-        // 将 accessToken 存储到 accessStore 中
-        accessStore.setAccessToken(accessToken);
-
-        // 获取用户信息并存储到 accessStore 中
-        const [fetchUserInfoResult, accessCodes] = await Promise.all([
-          fetchUserInfo(),
-          getAccessCodesApi(),
-        ]);
-
-        userInfo = fetchUserInfoResult;
-
-        userStore.setUserInfo(userInfo);
-        accessStore.setAccessCodes(accessCodes);
-
-        if (accessStore.loginExpired) {
-          accessStore.setLoginExpired(false);
-        } else {
-          onSuccess
-            ? await onSuccess?.()
-            : await router.push(
-                userInfo.homePath || preferences.app.defaultHomePath,
-              );
-        }
-
-        if (userInfo?.realName) {
-          ElNotification({
-            message: `${$t('authentication.loginSuccessDesc')}:${userInfo?.realName}`,
-            title: $t('authentication.loginSuccess'),
-            type: 'success',
-          });
-        }
+      const user = toUserInfo(await refreshApi());
+      userStore.setUserInfo(user);
+      return user;
+    } catch (error: any) {
+      if (error.response?.status !== 401) {
+        ElMessage.error({ grouping: true, message: error.message });
       }
+      return null;
+    }
+  }
+
+  async function authLogin(params: Recordable<any>) {
+    loginLoading.value = true;
+    try {
+      const { email, password } = params as AuthApi.LoginParams;
+      const user = toUserInfo(await loginApi({ email, password }));
+      if (!user) return;
+      userStore.setUserInfo(user);
+      const { redirect } = router.currentRoute.value.query;
+      await router.push(safeRedirect(redirect) ?? user.homePath);
+    } catch (error: any) {
+      ElMessage.error({ grouping: true, message: error.message });
     } finally {
       loginLoading.value = false;
     }
-
-    return {
-      userInfo,
-    };
   }
 
-  async function logout(redirect: boolean = true) {
+  /** Only the API can delete the cookies. If that fails, the user stays signed in. */
+  async function logout() {
     try {
       await logoutApi();
-    } catch {
-      // 不做任何处理
+    } catch (error: any) {
+      ElMessage.error({ grouping: true, message: error.message });
+      return;
     }
     resetAllStores();
-    accessStore.setLoginExpired(false);
-
-    // 已经在登录页时不能再带 redirect：此时 currentRoute.fullPath 就是登录页本身，
-    // 再编码一层会得到「登录页?redirect=编码后的登录页」，下一次又在这个基础上再包一层，
-    // 反复登出会让 URL 逐跳变长，且没有上限。
-    // On the login page the current route is the login page itself, so carrying it as
-    // `redirect` would nest one more encoded layer on every repeat.
-    const currentRoute = router.currentRoute.value;
-    const alreadyOnLogin = currentRoute.path === LOGIN_PATH;
-
-    // 回登录页带上当前路由地址
-    await router.replace({
-      path: LOGIN_PATH,
-      query:
-        redirect && !alreadyOnLogin
-          ? { redirect: encodeURIComponent(currentRoute.fullPath) }
-          : {},
-    });
+    await router.replace(LOGIN_PATH);
   }
 
-  async function fetchUserInfo() {
-    const userInfo = await getUserInfoApi();
-    userStore.setUserInfo(userInfo);
-    return userInfo;
+  /** The API no longer accepts the sign-in. The user comes back to the same page afterwards. */
+  async function endSession() {
+    const { fullPath, path } = router.currentRoute.value;
+    resetAllStores();
+    if (path !== LOGIN_PATH) {
+      await router.replace({ path: LOGIN_PATH, query: { redirect: fullPath } });
+    }
   }
 
   function $reset() {
     loginLoading.value = false;
   }
 
-  return {
-    $reset,
-    authLogin,
-    fetchUserInfo,
-    loginLoading,
-    logout,
-  };
+  return { $reset, authLogin, endSession, loginLoading, logout, restore };
 });

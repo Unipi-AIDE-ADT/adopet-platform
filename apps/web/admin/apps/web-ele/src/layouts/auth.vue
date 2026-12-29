@@ -18,8 +18,6 @@ const logoDark = computed(() => preferences.logo.sourceDark);
     :logo-dark="logoDark"
     :page-description="$t('page.auth.pageDesc')"
     :page-title="$t('page.auth.pageTitle')"
-  >
-    <!-- 自定义工具栏 -->
-    <!-- <template #toolbar></template> -->
-  </AuthPageLayout>
+    :toolbar-list="['theme']"
+  />
 </template>

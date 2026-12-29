@@ -50,3 +50,13 @@ export const HOUSING_TYPES = {
   APARTMENT: 'Apartment',
   HOUSE: 'House',
 }
+
+/** Animals in these states accept applications. */
+export const ADOPTABLE = ['AVAILABLE', 'RESERVED']
+
+export const VISIT_TIMES = {
+  WEEKDAY_MORNING: 'Weekday mornings',
+  WEEKDAY_EVENING: 'Weekday evenings',
+  SATURDAY: 'Saturdays',
+  SUNDAY: 'Sundays',
+}

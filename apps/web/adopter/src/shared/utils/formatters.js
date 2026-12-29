@@ -1,3 +1,5 @@
+import { TRAITS } from './constants'
+
 function plural(count, word) {
   return `${count} ${word}${count === 1 ? '' : 's'}`
 }
@@ -22,4 +24,16 @@ export function formatAnimalCount(count) {
 export function formatDate(isoDate) {
   if (!isoDate) return 'No date'
   return new Date(isoDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** ["You prefer CALM", "You prefer SHY"] → "You prefer calm, shy" */
+export function formatReasons(reasons) {
+  const groups = new Map()    // text before the trait → traits
+  for (const reason of reasons) {
+    const code = reason.match(/[A-Z_]+$/)?.[0]
+    const trait = TRAITS[code]
+    const text = trait ? reason.slice(0, -code.length).trim() : reason
+    groups.set(text, [...(groups.get(text) ?? []), ...(trait ? [trait.toLowerCase()] : [])])
+  }
+  return [...groups].map(([text, traits]) => [text, traits.join(', ')].filter(Boolean).join(' ')).join(' · ')
 }

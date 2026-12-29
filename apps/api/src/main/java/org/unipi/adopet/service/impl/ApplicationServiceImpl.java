@@ -116,4 +116,9 @@ public class ApplicationServiceImpl implements ApplicationService {
             dashboardCache.evict(shelterId);
         });
     }
+    @Override
+    public List<ApplicationResponse> adoptions(String userId) {
+        return applicationRepository.findAdoptions(userId).stream().map(applicationMapper::toResponse).toList();
+    }
+
 }

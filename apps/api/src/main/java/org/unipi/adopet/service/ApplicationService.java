@@ -11,5 +11,7 @@ public interface ApplicationService {
     SubmitApplicationResponse submit(String userId, SubmitApplicationRequest request);
     List<ApplicationResponse> mine(String userId);
     void withdraw(String userId, String applicationId);
+    /** Approved applications, newest decision first. */
+    List<ApplicationResponse> adoptions(String userId);
 
 }

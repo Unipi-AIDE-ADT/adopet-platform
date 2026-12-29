@@ -24,4 +24,10 @@ public interface ApplicationRepository extends MongoRepository<Application, Stri
             + "'$push': { 'history': { 'status': 'WITHDRAWN', 'at': ?2, 'by': ?1 } } }")
     long withdraw(String applicationId, String adopterId, Instant now);
 
+    /** The approved applications of an adopter, newest decision first. */
+    @Query(value = "{ 'adopter._id': ?0, 'status': 'APPROVED' }",
+            fields = "{ 'adopter.profile': 0 }", sort = "{ 'decidedAt': -1 }")
+    List<Application> findAdoptions(String adopterId);
+
+
 }

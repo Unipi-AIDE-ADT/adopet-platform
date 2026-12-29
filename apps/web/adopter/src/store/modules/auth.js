@@ -59,6 +59,7 @@ export default {
       sessionEnded()
       commit('setUser', null)
       commit('favorites/reset', null, { root: true })
+      commit('applications/reset', null, { root: true })
     },
   },
 }

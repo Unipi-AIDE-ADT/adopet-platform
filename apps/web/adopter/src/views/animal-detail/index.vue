@@ -55,8 +55,18 @@ async function load() {
   }
 }
 
+const pending = computed(() => store.getters['applications/isPending'](props.id))
+
+function loadApplications() {
+  // Only decides which button is shown, so an error needs no message.
+  if (store.getters['auth/isSignedIn']) store.dispatch('applications/loadOnce').catch(() => {})
+}
+
 // The match belongs to the signed-in user, so a change of user loads the page again.
-watch([() => props.id, () => store.state.auth.user?.id], load, { immediate: true })
+watch([() => props.id, () => store.state.auth.user?.id], () => {
+  load()
+  loadApplications()
+}, { immediate: true })
 </script>
 
 <template>
@@ -87,7 +97,8 @@ watch([() => props.id, () => store.state.auth.user?.id], load, { immediate: true
           <p v-if="STATUS_NOTES[animal.status]" class="note">{{ animal.name }} {{ STATUS_NOTES[animal.status] }}</p>
           <MatchBreakdown :match="animal.match" :name="animal.name" />
           <div class="row-actions">
-            <BaseButton v-if="ADOPTABLE.includes(animal.status)" :to="{ name: 'apply', params: { id: animal.id } }">Apply to adopt</BaseButton>
+            <BaseButton v-if="pending" to="/applications">See your application</BaseButton>
+            <BaseButton v-else-if="ADOPTABLE.includes(animal.status)" :to="{ name: 'apply', params: { id: animal.id } }">Apply to adopt</BaseButton>
             <SaveButton :id="animal.id" :key="animal.id" :name="animal.name" with-text />
           </div>
         </section>

@@ -50,6 +50,12 @@ export default [
     meta: { title: 'Compare', requiresSignIn: true },
   },
   {
+    path: '/applications',
+    name: 'applications',
+    component: () => import('@/views/applications/index.vue'),
+    meta: { title: 'My applications', requiresSignIn: true },
+  },
+  {
     path: '/:path(.*)*',
     name: 'not-found',
     component: () => import('@/shared/views/NotFoundView.vue'),

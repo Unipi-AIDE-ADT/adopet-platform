@@ -9,7 +9,9 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.unipi.adopet.dto.request.SubmitApplicationRequest;
+import org.unipi.adopet.dto.response.ApplicationResponse;
 import org.unipi.adopet.dto.response.SubmitApplicationResponse;
+import org.unipi.adopet.mapper.ApplicationMapper;
 import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.model.Application;
 import org.unipi.adopet.model.User;
@@ -42,6 +44,8 @@ public class ApplicationServiceImpl implements ApplicationService {
     private final AnimalCache animalCache;
     private final SearchCache searchCache;
     private final DashboardCache dashboardCache;
+    private final ApplicationMapper applicationMapper;
+
 
     @Override
     @Transactional
@@ -88,5 +92,28 @@ public class ApplicationServiceImpl implements ApplicationService {
         Integer maxAlone = animal.getRequirements() == null ? null : animal.getRequirements().getMaxHoursAlone();
         boolean warning = maxAlone != null && profile.getHoursAwayDaily() > maxAlone;
         return new SubmitApplicationResponse(saved.getId(), warning);
+    }
+
+    @Override
+    public List<ApplicationResponse> mine(String userId) {
+        return applicationRepository.findByAdopter(userId).stream().map(applicationMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional
+    public void withdraw(String userId, String applicationId) {
+        if (applicationRepository.withdraw(applicationId, userId, Instant.now()) == 0) {
+            throw new ConflictException("Only your pending applications can be withdrawn");
+        }
+        Application withdrawn = applicationRepository.findById(applicationId).orElseThrow();
+        String animalId = withdrawn.getAnimal().getId();
+        String shelterId = withdrawn.getShelter().getId();
+        animalReservations.releaseIfNoPending(animalId);
+
+        AfterCommit.run(() -> {
+            animalCache.evict(animalId);
+            searchCache.invalidateAll();
+            dashboardCache.evict(shelterId);
+        });
     }
 }

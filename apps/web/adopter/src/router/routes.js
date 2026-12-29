@@ -13,6 +13,13 @@ export default [
     meta: { title: 'Animal' },
   },
   {
+    path: '/animals/:id/apply',
+    name: 'apply',
+    component: () => import('@/views/apply/index.vue'),
+    props: true,
+    meta: { title: 'Adoption application', requiresSignIn: true },
+  },
+  {
     path: '/auth',
     name: 'sign-in',
     component: () => import('@/views/auth/index.vue'),

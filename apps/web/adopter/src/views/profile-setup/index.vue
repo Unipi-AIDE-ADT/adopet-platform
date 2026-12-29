@@ -8,6 +8,7 @@ import LoadingSpinner from '@/shared/components/LoadingSpinner.vue'
 import StepWizard from '@/shared/components/StepWizard.vue'
 import SplitPage from '@/shared/layout/SplitPage.vue'
 import { toForm, toRequest } from '@/shared/utils/profile'
+import { useSteps } from '@/shared/composables/useSteps'
 import ProfileExperienceStep from './components/ProfileExperienceStep.vue'
 import ProfileHomeStep from './components/ProfileHomeStep.vue'
 import ProfileHouseholdStep from './components/ProfileHouseholdStep.vue'
@@ -30,19 +31,13 @@ const titles = STEPS.map((step) => step.title)
 const route = useRoute()
 const router = useRouter()
 const store = useStore()
+const { step, open } = useSteps()
 
 const form = ref(null)
 const loadError = ref('')
 const sending = ref(false)
 const error = ref('')
 
-// The step is part of the address, so the browser's back button goes one step back.
-// A step can be opened only after the ones before it.
-const reached = ref(1)
-const step = computed(() => {
-  const wanted = Number(route.query.step ?? 1)
-  return Number.isInteger(wanted) ? Math.min(Math.max(wanted, 1), reached.value) : 1
-})
 const afterwards = computed(() => safeRedirect(route.query.redirect))
 
 async function load() {
@@ -56,15 +51,14 @@ async function load() {
 }
 onMounted(load)
 
-function open(number) {
+function go(number) {
   error.value = ''
-  reached.value = Math.max(reached.value, number)
-  router.push({ query: { ...route.query, step: number } })
+  open(number)
 }
 
 async function next() {
   if (step.value < STEPS.length) {
-    open(step.value + 1)
+    go(step.value + 1)
     return
   }
   const profile = toRequest(form.value)
@@ -101,7 +95,7 @@ async function next() {
       finish-label="Save my profile"
       :sending="sending"
       :error="error"
-      @back="open(step - 1)"
+      @back="go(step - 1)"
       @next="next"
     >
       <p v-if="step === 1" class="muted">Six short steps, about a minute. We compare your answers with what each animal needs.</p>

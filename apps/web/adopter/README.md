@@ -92,7 +92,8 @@ apps/web/adopter/
     │   │       ├── ApplicationHomeCheckStep.vue
     │   │       ├── ApplicationExperienceStep.vue
     │   │       ├── ApplicationMeetGreetStep.vue
-    │   │       └── ApplicationReviewStep.vue
+    │   │       ├── ApplicationReviewStep.vue
+    │   │       └── ApplicationAnimal.vue
     │   ├── applications/           application tracker, withdraw
     │   │   ├── index.vue
     │   │   └── components/
@@ -114,12 +115,16 @@ apps/web/adopter/
     │   │   │   ├── SwitchField.vue
     │   │   │   ├── ChoicePills.vue
     │   │   │   ├── ChoiceCards.vue
-    │   │   │   └── HoursField.vue
+    │   │   │   ├── HoursField.vue
+    │   │   │   ├── HomeFields.vue
+    │   │   │   └── ExperienceField.vue
     │   │   ├── BaseButton.vue
     │   │   ├── StepWizard.vue      used by both wizards
     │   │   ├── Pagination.vue
     │   │   ├── LoadingSpinner.vue
     │   │   └── EmptyState.vue
+    │   ├── composables/
+    │   │   └── useSteps.js         current step of a wizard
     │   ├── layout/
     │   │   ├── AppHeader.vue
     │   │   ├── BreedSearch.vue

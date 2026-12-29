@@ -8,7 +8,7 @@ import SaveButton from '@/shared/components/animal/SaveButton.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSpinner from '@/shared/components/LoadingSpinner.vue'
-import { ANIMAL_STATUS, SEXES, SIZES, SPECIES } from '@/shared/utils/constants'
+import { ADOPTABLE, ANIMAL_STATUS, SEXES, SIZES, SPECIES } from '@/shared/utils/constants'
 import { formatAge } from '@/shared/utils/formatters'
 import AlsoLikedRow from './components/AlsoLikedRow.vue'
 import AnimalInfoTabs from './components/AnimalInfoTabs.vue'
@@ -18,7 +18,7 @@ import PhotoGallery from './components/PhotoGallery.vue'
 defineOptions({ name: 'AnimalDetailView' })
 
 const STATUS_NOTES = {
-  RESERVED: 'is reserved while the shelter reviews an application.',
+  RESERVED: 'is reserved while the shelter reviews an application. You can still apply.',
   ADOPTED: 'has already been adopted.',
   CLOSED: 'is no longer available.',
 }
@@ -87,6 +87,7 @@ watch([() => props.id, () => store.state.auth.user?.id], load, { immediate: true
           <p v-if="STATUS_NOTES[animal.status]" class="note">{{ animal.name }} {{ STATUS_NOTES[animal.status] }}</p>
           <MatchBreakdown :match="animal.match" :name="animal.name" />
           <div class="row-actions">
+            <BaseButton v-if="ADOPTABLE.includes(animal.status)" :to="{ name: 'apply', params: { id: animal.id } }">Apply to adopt</BaseButton>
             <SaveButton :id="animal.id" :key="animal.id" :name="animal.name" with-text />
           </div>
         </section>

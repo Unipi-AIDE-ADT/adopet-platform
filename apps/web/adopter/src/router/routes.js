@@ -32,6 +32,12 @@ export default [
     meta: { title: 'Create an account', bare: true, guestOnly: true },
   },
   {
+    path: '/profile',
+    name: 'profile',
+    component: () => import('@/views/profile/index.vue'),
+    meta: { title: 'Your profile', requiresSignIn: true },
+  },
+  {
     path: '/profile/setup',
     name: 'profile-setup',
     component: () => import('@/views/profile-setup/index.vue'),
@@ -54,6 +60,12 @@ export default [
     name: 'applications',
     component: () => import('@/views/applications/index.vue'),
     meta: { title: 'My applications', requiresSignIn: true },
+  },
+  {
+    path: '/adoptions',
+    name: 'adoption-history',
+    component: () => import('@/views/adoption-history/index.vue'),
+    meta: { title: 'Adoption history', requiresSignIn: true },
   },
   {
     path: '/:path(.*)*',

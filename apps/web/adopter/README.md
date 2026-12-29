@@ -117,7 +117,8 @@ apps/web/adopter/
     │   │   │   ├── ChoiceCards.vue
     │   │   │   ├── HoursField.vue
     │   │   │   ├── HomeFields.vue
-    │   │   │   └── ExperienceField.vue
+    │   │   │   ├── ExperienceField.vue
+    │   │   │   └── PreferenceFields.vue
     │   │   ├── BaseButton.vue
     │   │   ├── StepWizard.vue      used by both wizards
     │   │   ├── Pagination.vue

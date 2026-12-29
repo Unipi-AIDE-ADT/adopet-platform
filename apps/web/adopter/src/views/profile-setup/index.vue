@@ -7,7 +7,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import LoadingSpinner from '@/shared/components/LoadingSpinner.vue'
 import StepWizard from '@/shared/components/StepWizard.vue'
 import SplitPage from '@/shared/layout/SplitPage.vue'
-import { toForm, toRequest } from '@/shared/utils/profile'
+import { profileProblem, toForm, toRequest } from '@/shared/utils/profile'
 import { useSteps } from '@/shared/composables/useSteps'
 import ProfileExperienceStep from './components/ProfileExperienceStep.vue'
 import ProfileHomeStep from './components/ProfileHomeStep.vue'
@@ -61,16 +61,11 @@ async function next() {
     go(step.value + 1)
     return
   }
-  const profile = toRequest(form.value)
-  const { minAgeMonths, maxAgeMonths } = profile.preferences
-  if (minAgeMonths !== null && maxAgeMonths !== null && minAgeMonths > maxAgeMonths) {
-    error.value = 'The youngest age is above the oldest age.'
-    return
-  }
+  error.value = profileProblem(form.value)
+  if (error.value) return
   sending.value = true
-  error.value = ''
   try {
-    await store.dispatch('profile/save', profile)
+    await store.dispatch('profile/save', toRequest(form.value))
     router.replace(afterwards.value)
   } catch (e) {
     error.value = Object.values(e.fields ?? {})[0] ?? e.message

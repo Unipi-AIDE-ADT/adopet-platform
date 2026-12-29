@@ -33,3 +33,10 @@ export function toRequest(form) {
     },
   }
 }
+
+/** What the browser can't check by itself, as a message, or "" when all is well. */
+export function profileProblem(form) {
+  const { minAgeMonths, maxAgeMonths } = toRequest(form).preferences
+  const wrong = minAgeMonths !== null && maxAgeMonths !== null && minAgeMonths > maxAgeMonths
+  return wrong ? 'The youngest age is above the oldest age.' : ''
+}

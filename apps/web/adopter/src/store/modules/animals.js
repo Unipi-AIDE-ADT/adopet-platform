@@ -7,11 +7,17 @@ const REUSE_MS = 2 * 60 * 1000     // going back to the list within this time sh
 let latest = 0            // number of the newest search; answers to older ones are ignored
 let breedsRequest = null
 
+/** A page of best matches in the shape of a search result: each animal carries its match %. */
+async function rankedPage(page) {
+  const result = await Api.matches.list({ page, size: PAGE_SIZE })
+  return { ...result, content: result.content.map(({ animal, score }) => ({ ...animal, matchScore: score })) }
+}
+
 export default {
   namespaced: true,
 
   state: () => ({
-    params: null,         // what the current list was searched with
+    params: null,         // what the current list was searched with, or { rankedFor: userId }
     loadedAt: 0,
     items: [],
     total: 0,
@@ -20,6 +26,7 @@ export default {
     loading: false,       // a new list
     loadingMore: false,   // the next page of the same list
     error: '',
+    errorStatus: 0,       // 409: the home profile is not complete
     place: null,          // { lat, lng } of the user, once shared
     breeds: [],           // [{ name, species }]
   }),
@@ -32,7 +39,7 @@ export default {
     searchStarted(state, params) {
       Object.assign(state, {
         params, loadedAt: 0, items: [], total: 0, page: 0, totalPages: 0,
-        loading: true, loadingMore: false, error: '',
+        loading: true, loadingMore: false, error: '', errorStatus: 0,
       })
     },
     moreStarted(state) {
@@ -50,10 +57,15 @@ export default {
       state.loading = false
       state.loadingMore = false
     },
-    failed(state, message) {
+    failed(state, { message, status }) {
       state.error = message
+      state.errorStatus = status
       state.loading = false
       state.loadingMore = false
+    },
+    /** The next visit to the list loads it again. */
+    outdated(state) {
+      state.loadedAt = 0
     },
     setPlace(state, place) {
       state.place = place
@@ -81,10 +93,12 @@ export default {
     async loadPage({ commit, state }, page) {
       const request = ++latest
       try {
-        const result = await Api.animals.search({ ...state.params, page, size: PAGE_SIZE })
+        const result = state.params.rankedFor
+          ? await rankedPage(page)
+          : await Api.animals.search({ ...state.params, page, size: PAGE_SIZE })
         if (request === latest) commit('pageLoaded', result)
       } catch (error) {
-        if (request === latest) commit('failed', error.message)
+        if (request === latest) commit('failed', error)
       }
     },
 

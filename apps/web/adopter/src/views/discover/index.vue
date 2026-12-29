@@ -9,7 +9,8 @@ import Pagination from '@/shared/components/Pagination.vue'
 import { formatAnimalCount } from '@/shared/utils/formatters'
 import AnimalFilters from './components/AnimalFilters.vue'
 import FilterChips from './components/FilterChips.vue'
-import { filtersFromQuery, filtersToParams, filtersToQuery, NO_FILTERS, SORTS } from './filters'
+import ForYouRow from './components/ForYouRow.vue'
+import { filtersFromQuery, filtersToParams, filtersToQuery, SORTS, withChanges } from './filters'
 
 defineOptions({ name: 'DiscoverView' })
 
@@ -19,10 +20,15 @@ const store = useStore()
 
 const list = computed(() => store.state.animals)
 const filters = computed(() => filtersFromQuery(route.query))
+const userId = computed(() => store.state.auth.user?.id)
+const ranked = computed(() => filters.value.sort === 'match')
+// "For you" is for looking around, not for someone who already searches for something specific.
+const showForYou = computed(() => Boolean(userId.value) && !Object.keys(filtersToQuery(filters.value)).length)
 const layout = ref('grid')
 const notice = ref('')
 
 const heading = computed(() => {
+  if (ranked.value) return 'Your best matches'
   if (list.value.loading) return 'Looking for animals'
   if (list.value.error && !list.value.items.length) return 'Animals'
   return formatAnimalCount(list.value.total) + (filters.value.distance ? ' near you' : '')
@@ -32,7 +38,7 @@ const heading = computed(() => {
 
 function change(changes) {
   notice.value = ''
-  return router.push({ path: '/', query: filtersToQuery({ ...filters.value, ...changes }) })
+  return router.push({ path: '/', query: filtersToQuery(withChanges(filters.value, changes)) })
 }
 
 function reset() {
@@ -42,6 +48,11 @@ function reset() {
 
 async function load({ force = false } = {}) {
   const wanted = filters.value
+  if (ranked.value) {
+    // The user's id is part of the search, so the list of one user is never reused for another.
+    if (userId.value) store.dispatch('animals/search', { params: { rankedFor: userId.value }, force })
+    return
+  }
   if (wanted.distance && !list.value.place) {
     try {
       await store.dispatch('animals/locate')
@@ -148,9 +159,23 @@ onBeforeUnmount(() => {
       <p v-if="notice" class="notice" role="status">{{ notice }}</p>
       <FilterChips :filters="filters" @change="change" />
 
-      <EmptyState v-if="list.error && !list.items.length" title="The animals could not be loaded.">
+      <ForYouRow v-if="showForYou" />
+
+      <EmptyState v-if="ranked && !userId" title="Sign in to see your best matches.">
+        <p>We compare your home with what each animal needs.</p>
+        <BaseButton :to="{ name: 'sign-in', query: { redirect: route.fullPath } }">Sign in</BaseButton>
+      </EmptyState>
+      <EmptyState v-else-if="ranked && list.errorStatus === 409" title="Tell us about your home first.">
+        <p>Then we can show which animals fit you best.</p>
+        <BaseButton :to="{ name: 'profile-setup', query: { redirect: route.fullPath } }">Describe your home</BaseButton>
+      </EmptyState>
+      <EmptyState v-else-if="list.error && !list.items.length" title="The animals could not be loaded.">
         <p>{{ list.error }}</p>
         <BaseButton @click="load({ force: true })">Try again</BaseButton>
+      </EmptyState>
+      <EmptyState v-else-if="ranked && !list.loading && !list.items.length" title="No animal fits your home right now.">
+        <p>You can still look at all animals.</p>
+        <BaseButton @click="reset">Show all animals</BaseButton>
       </EmptyState>
       <EmptyState v-else-if="!list.loading && !list.items.length" label="Nothing found" title="No animals match these filters.">
         <p>Try a wider age range or distance, or fewer traits.</p>

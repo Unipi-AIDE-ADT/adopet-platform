@@ -4,14 +4,18 @@ import { RouterLink } from 'vue-router'
 import { ANIMAL_STATUS, SIZES, TRAITS } from '@/shared/utils/constants'
 import { formatAge, formatDistance } from '@/shared/utils/formatters'
 import AnimalPhoto from './AnimalPhoto.vue'
+import MatchBadge from './MatchBadge.vue'
 
 const props = defineProps({
-  animal: { type: Object, required: true },
+  animal: { type: Object, required: true },    // with matchScore when the list knows it
+  note: { type: String, default: '' },
   wide: Boolean,
 })
 
 const facts = computed(() => [props.animal.breed, formatAge(props.animal.ageMonths), SIZES[props.animal.size]]
   .filter(Boolean).join(' · '))
+
+const hasMatch = computed(() => props.animal.matchScore != null)
 
 const place = computed(() => {
   const { shelterName, distanceKm, shelterCity } = props.animal
@@ -24,14 +28,16 @@ const place = computed(() => {
     <div class="media">
       <AnimalPhoto :src="animal.photoUrl" />
       <span class="ribbon" :class="animal.status.toLowerCase()">{{ ANIMAL_STATUS[animal.status] }}</span>
+      <MatchBadge v-if="hasMatch" class="badge" :score="animal.matchScore" />
     </div>
     <div class="body">
-      <h3><RouterLink :to="`/animals/${animal.id}`">{{ animal.name }}</RouterLink></h3>
+      <h3 :class="{ beside: hasMatch }"><RouterLink :to="`/animals/${animal.id}`">{{ animal.name }}</RouterLink></h3>
       <p class="facts smallcaps">{{ facts }}</p>
       <p class="where">{{ place }}</p>
       <ul v-if="animal.traits?.length" class="traits">
         <li v-for="trait in animal.traits.slice(0, 3)" :key="trait">{{ TRAITS[trait] }}</li>
       </ul>
+      <p v-if="note" class="note">{{ note }}</p>
     </div>
   </article>
 </template>
@@ -44,8 +50,10 @@ const place = computed(() => {
 .ribbon::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
 .ribbon.reserved { color: var(--warn); }
 .ribbon.adopted, .ribbon.closed { color: var(--muted); }
+.badge { position: absolute; right: 1.1rem; bottom: -1.7rem; }
 .body { padding: 1rem; display: flex; flex-direction: column; gap: .3rem; flex: 1; min-width: 0; }
 h3 { margin: 0; font-size: 1.65rem; line-height: 1; overflow-wrap: anywhere; }
+.beside { padding-right: 3.7rem; }
 h3 a { color: var(--ink); text-decoration: none; }
 h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r); }
 h3 a:focus-visible { outline: none; }
@@ -55,9 +63,12 @@ h3 a:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 3px
 .where { font-size: .9rem; color: var(--muted); }
 .traits { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .45rem 0 0; padding: 0; }
 .traits li { background: var(--paper); border: 1px solid var(--line); padding: .12rem .55rem; border-radius: 6px; font-size: .76rem; font-weight: 500; }
+.note { margin: .35rem 0 0; font-size: .8rem; line-height: 1.35; color: var(--accent-2); }
 
 .wide { display: grid; grid-template-columns: 180px minmax(0, 1fr); }
 .wide .media { padding: .5rem; }
+.wide .badge { right: 1rem; bottom: 1rem; }
+.wide .beside { padding-right: 0; }
 .wide .body { padding: 1rem 1.2rem; }
 @media (max-width: 959px) { .wide { grid-template-columns: 130px minmax(0, 1fr); } }
 </style>

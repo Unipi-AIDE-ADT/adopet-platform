@@ -9,6 +9,7 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSpinner from '@/shared/components/LoadingSpinner.vue'
 import { ANIMAL_STATUS, SEXES, SIZES, SPECIES } from '@/shared/utils/constants'
 import { formatAge } from '@/shared/utils/formatters'
+import AlsoLikedRow from './components/AlsoLikedRow.vue'
 import AnimalInfoTabs from './components/AnimalInfoTabs.vue'
 import MatchBreakdown from './components/MatchBreakdown.vue'
 import PhotoGallery from './components/PhotoGallery.vue'
@@ -89,6 +90,7 @@ watch([() => props.id, () => store.state.auth.user?.id], load, { immediate: true
 
       <AnimalInfoTabs :key="animal.id" :animal="animal" />
       <AnimalRow v-if="animal.similar?.length" title="Similar animals" :animals="animal.similar" />
+      <AlsoLikedRow v-if="store.getters['auth/isSignedIn']" :without="animal.id" />
     </template>
   </div>
 </template>

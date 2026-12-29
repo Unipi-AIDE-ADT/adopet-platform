@@ -6,6 +6,7 @@ export const MAX_DISTANCE = 100    // km
 export const SORTS = {
   updated: { label: 'Recently updated', param: 'updatedAt,desc' },
   youngest: { label: 'Youngest', param: 'birthDate,desc' },
+  match: { label: 'Best match' },    // its own endpoint, GET /api/v1/matches
 }
 
 export const NO_FILTERS = {
@@ -30,6 +31,7 @@ function wholeNumber(value, min, max, otherwise) {
 
 /** Address → filters. Anything unknown in the address is ignored. */
 export function filtersFromQuery(query) {
+  if (query.sort === 'match') return { ...NO_FILTERS, sort: 'match' }
   const species = oneOf(SPECIES, query.species)
   const minAge = wholeNumber(query.minAge, 0, MAX_AGE, 0)
   return {
@@ -56,6 +58,16 @@ export function filtersToQuery(filters) {
   if (filters.distance) query.distance = String(filters.distance)
   if (filters.sort !== 'updated') query.sort = filters.sort
   return query
+}
+
+/**
+ * The filters after a change. "Best match" ranks all animals, so choosing it clears the filters,
+ * and choosing a filter ends it.
+ */
+export function withChanges(filters, changes) {
+  if (changes.sort === 'match') return { ...NO_FILTERS, sort: 'match' }
+  const next = { ...filters, ...changes }
+  return next.sort === 'match' ? { ...next, sort: 'updated' } : next
 }
 
 /** Filters → parameters of GET /api/v1/animals. Axios leaves out the undefined ones. */

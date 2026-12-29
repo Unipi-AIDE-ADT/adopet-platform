@@ -22,6 +22,7 @@ export default {
 
     async save({ commit }, profile) {
       commit('setProfile', await Api.profile.save(profile))
+      commit('animals/outdated', null, { root: true })    // the match percentages have changed
     },
   },
 }

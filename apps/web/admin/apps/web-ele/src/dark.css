@@ -1,0 +1,10 @@
+/* Blue text needs a lighter blue than the blue buttons to be readable on dark. */
+.dark .text-primary,
+.dark .el-button--primary.is-link,
+.dark .el-link--primary,
+.dark .el-pager .is-active,
+.dark .el-tabs__item.is-active,
+.dark .el-tabs__item:hover,
+.dark .el-tag--primary {
+  color: #5a9bf0;
+}

@@ -25,7 +25,8 @@ apps/web/admin/
 │       └── src/
 │           ├── api/            calls to the Adopet API
 │           ├── constants/
-│           │   └── roles.ts    STAFF, ADMIN
+│           │   ├── roles.ts    STAFF, ADMIN: name and first page
+│           │   └── labels.ts   how the console writes the API's codes
 │           ├── locales/langs/  menu and page labels (en-US, zh-CN)
 │           ├── router/
 │           │   └── routes/
@@ -40,6 +41,7 @@ apps/web/admin/
 │           │           ├── users.ts         super admin ("Users & roles")
 │           │           └── profile.ts       everyone, from the avatar menu
 │           ├── store/          Pinia stores
+│           ├── utils/          small helpers
 │           ├── views/          pages, one folder per menu entry
 │           │   ├── _core/              login, profile, error pages (from Vben)
 │           │   ├── dashboard/index.vue

@@ -3,16 +3,19 @@ import {
   defineOverridesPreferences,
 } from '@vben/preferences';
 
+const logo = `${import.meta.env.BASE_URL}logo.svg`;
+
 /**
- * @description 项目配置文件
- * 只需要覆盖项目中的一部分配置，不需要的配置不用覆盖，会自动使用默认配置
- * !!! 更改配置后请清空缓存，否则可能不生效
+ * Settings that differ from Vben's defaults. The browser remembers them:
+ * after a change here, clear the site's storage to see it.
  */
 export const overridesPreferences = defineOverridesPreferences({
-  // overrides
   app: {
+    defaultAvatar: logo,
+    enablePreferences: false,
     locale: 'en-US',
     name: import.meta.env.VITE_APP_TITLE,
+    timezone: 'Europe/Rome',
   },
   copyright: {
     ...appCopyrightPreferences,
@@ -21,5 +24,20 @@ export const overridesPreferences = defineOverridesPreferences({
     date: '2026',
     icp: '',
     icpLink: '',
+  },
+  logo: { source: logo },
+  shortcutKeys: { globalLockScreen: false, globalPreferences: false },
+  theme: {
+    colorPrimary: 'hsl(211 91% 39%)',
+    mode: 'light',
+    radius: '0.25',
+    semiDarkSidebar: true,
+  },
+  widget: {
+    globalSearch: false,
+    languageToggle: false,
+    lockScreen: false,
+    notification: false,
+    timezone: false,
   },
 });

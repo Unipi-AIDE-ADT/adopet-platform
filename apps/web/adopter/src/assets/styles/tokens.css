@@ -7,6 +7,7 @@
   --muted: #53637d;
   --line: #d8e1ec;
   --line-2: #c2cfdf;
+  --control: #7889a3;      /* borders of fields and boxes; contrast 3:1 or more */
   --accent: #1d5fb4;
   --accent-2: #174d93;
   --accent-soft: #e6effb;

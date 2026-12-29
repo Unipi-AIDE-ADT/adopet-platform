@@ -77,6 +77,7 @@ onMounted(() => store.dispatch('animals/loadBreeds'))
 const narrow = window.matchMedia('(max-width: 959px)')
 const isNarrow = ref(narrow.matches)
 const sheetOpen = ref(false)
+const sheet = ref(null)
 const openButton = ref(null)
 const closeButton = ref(null)
 
@@ -98,7 +99,22 @@ async function closeSheet() {
 }
 
 function onKeydown(event) {
-  if (event.key === 'Escape' && sheetOpen.value) closeSheet()
+  if (!sheetOpen.value) return
+  if (event.key === 'Escape') closeSheet()
+  if (event.key === 'Tab') keepFocusInSheet(event)
+}
+
+/** After the last control of the sheet comes the first one, and not the page behind it. */
+function keepFocusInSheet(event) {
+  const controls = [...sheet.value.querySelectorAll('button, input, select')]
+    .filter((control) => !control.disabled && control.offsetParent)
+  const first = controls[0]
+  const last = controls.at(-1)
+  if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+    event.preventDefault()
+    const next = event.shiftKey ? last : first
+    next.focus()
+  }
 }
 
 watch(sheetOpen, (open) => {
@@ -118,6 +134,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="shell">
     <aside
+      ref="sheet"
       class="filters"
       :class="{ open: sheetOpen }"
       :inert="isNarrow && !sheetOpen"

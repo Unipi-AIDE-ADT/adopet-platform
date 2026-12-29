@@ -17,7 +17,7 @@ defineProps({
         <div class="shine line short"></div>
       </div>
     </template>
-    <AnimalCard v-for="animal in animals" v-else :key="animal.id" :animal="animal" :wide="layout === 'list'" />
+    <AnimalCard v-for="animal in animals" v-else :key="animal.id" :animal="animal" :wide="layout === 'list'" heading="h2" />
   </div>
 </template>
 

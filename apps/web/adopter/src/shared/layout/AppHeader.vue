@@ -57,10 +57,13 @@ async function signOut() {
 <style scoped>
 .name { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
 
-/* On a phone, the links of a signed-in user need a row of their own. */
-@media (max-width: 720px) {
+/* On a phone or tablet, the links of a signed-in user need a row of their own. */
+@media (max-width: 959px) {
+  .signed-in { grid-template-columns: auto 1fr; gap: .5rem 1rem; }
   .signed-in .search { grid-column: auto; order: 0; }
   .signed-in .nav { grid-column: 1 / -1; justify-content: space-between; margin: 0 -.5rem; }
+}
+@media (max-width: 720px) {
   .name { max-width: 4.5rem; }
 }
 @media (max-width: 374px) {

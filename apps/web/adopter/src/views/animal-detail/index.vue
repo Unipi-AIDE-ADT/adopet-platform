@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useStore } from 'vuex'
 import Api from '@/api'
 import AnimalRow from '@/shared/components/animal/AnimalRow.vue'
+import SaveButton from '@/shared/components/animal/SaveButton.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import LoadingSpinner from '@/shared/components/LoadingSpinner.vue'
@@ -85,6 +86,9 @@ watch([() => props.id, () => store.state.auth.user?.id], load, { immediate: true
           <p class="shelter">{{ shelter }}</p>
           <p v-if="STATUS_NOTES[animal.status]" class="note">{{ animal.name }} {{ STATUS_NOTES[animal.status] }}</p>
           <MatchBreakdown :match="animal.match" :name="animal.name" />
+          <div class="row-actions">
+            <SaveButton :id="animal.id" :key="animal.id" :name="animal.name" with-text />
+          </div>
         </section>
       </div>
 

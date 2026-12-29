@@ -46,16 +46,19 @@ export default {
       dispatch('end')
     },
 
-    start({ commit }, user) {
+    start({ commit, dispatch }, user) {
       // The admin console on the same address shares its cookies; its users are guests here.
       if (user.role !== 'ADOPTER') return
       sessionStarted()
       commit('setUser', user)
+      // Fills the hearts in the background. If it fails, the Saved page shows the error.
+      dispatch('favorites/load', null, { root: true }).catch(() => {})
     },
 
     end({ commit }) {
       sessionEnded()
       commit('setUser', null)
+      commit('favorites/reset', null, { root: true })
     },
   },
 }

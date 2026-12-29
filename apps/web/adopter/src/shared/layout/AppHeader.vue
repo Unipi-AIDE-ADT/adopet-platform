@@ -9,6 +9,7 @@ const store = useStore()
 
 const user = computed(() => store.state.auth.user)
 const firstName = computed(() => user.value?.name.split(' ')[0])
+const savedCount = computed(() => store.state.favorites.ids.length)
 const signInLink = computed(() => ({
   name: 'sign-in',
   query: route.path === '/' ? {} : { redirect: route.fullPath },
@@ -44,9 +45,14 @@ async function signOut() {
       <RouterLink v-if="!user" :to="signInLink">Sign in</RouterLink>
       <template v-else>
         <span v-if="signOutError" class="field-error" role="alert">{{ signOutError }}</span>
+        <RouterLink to="/saved">Saved <span v-if="savedCount" class="count">{{ savedCount }}</span></RouterLink>
         <span class="nm">{{ firstName }}</span>
         <button type="button" class="texty" @click="signOut">Sign out</button>
       </template>
     </nav>
   </header>
 </template>
+
+<style scoped>
+.count { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: .72rem; font-weight: 700; }
+</style>

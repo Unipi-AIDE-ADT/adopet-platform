@@ -1,0 +1,67 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useStore } from 'vuex'
+
+const props = defineProps({
+  id: { type: String, required: true },
+  name: { type: String, required: true },
+  withText: Boolean,    // a normal button instead of the round heart
+})
+
+const route = useRoute()
+const router = useRouter()
+const store = useStore()
+
+const saved = computed(() => store.getters['favorites/isSaved'](props.id))
+const sending = ref(false)
+const error = ref('')
+
+async function toggle() {
+  if (!store.getters['auth/isSignedIn']) {
+    router.push({ name: 'sign-in', query: { redirect: route.fullPath } })
+    return
+  }
+  if (sending.value) return
+  sending.value = true
+  error.value = ''
+  try {
+    await store.dispatch('favorites/toggle', props.id)
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    sending.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="save">
+    <button
+      type="button"
+      :class="withText ? 'btn-line' : 'heart'"
+      :aria-pressed="saved"
+      :aria-label="`Save ${name}`"
+      @click="toggle"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+        <path d="M12 19s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" />
+      </svg>
+      <template v-if="withText">{{ saved ? 'Saved' : 'Save' }}</template>
+    </button>
+    <p v-if="error" class="problem" role="alert">{{ error }}</p>
+  </div>
+</template>
+
+<style scoped>
+.save { position: relative; width: fit-content; }
+svg { width: 18px; height: 18px; fill: none; }
+[aria-pressed="true"] svg { fill: currentColor; }
+.btn-line { display: inline-flex; align-items: center; gap: .45rem; }
+.btn-line[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-2); border-color: var(--accent); }
+.heart { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; padding: 0; background: rgba(255, 255, 255, .95); border: 0; color: var(--ink); box-shadow: 0 1px 3px rgba(19, 35, 63, .15); }
+.heart:hover { color: var(--accent); }
+.heart[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.problem { position: absolute; top: calc(100% + .4rem); right: 0; z-index: 3; width: max-content; max-width: 11rem; margin: 0; padding: .5rem .7rem; border: 1px solid #f2d3a6; border-radius: var(--r-sm); background: #fff5e8; color: var(--warn); font-size: .82rem; }
+.btn-line ~ .problem { right: auto; left: 0; }
+</style>

@@ -78,7 +78,10 @@ apps/web/adopter/
     │   ├── profile/                edit home, household and preferences
     │   │   └── index.vue
     │   ├── favorites/              saved animals (shown to users as "Saved", URL /saved)
-    │   │   └── index.vue
+    │   │   ├── index.vue
+    │   │   └── components/
+    │   │       ├── SavedAnimal.vue
+    │   │       └── CompareBar.vue
     │   ├── compare/                up to three saved animals side by side
     │   │   ├── index.vue
     │   │   └── components/

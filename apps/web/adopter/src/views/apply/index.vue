@@ -78,8 +78,7 @@ async function next() {
   error.value = ''
   try {
     await saveProfile()
-    result.value = await Api.applications.submit({ animalId: props.id, message: message() })
-    store.commit('animals/outdated')    // the animal is reserved now
+    result.value = await store.dispatch('applications/submit', { animalId: props.id, message: message() })
     window.scrollTo({ top: 0, behavior: 'instant' })
   } catch (e) {
     error.value = Object.values(e.fields ?? {})[0] ?? e.message
@@ -104,7 +103,7 @@ async function next() {
       <p v-if="result.hoursAloneWarning">
         You are away longer than {{ animal.name }} should be alone. The shelter may ask you about this.
       </p>
-      <BaseButton to="/">Back to the animals</BaseButton>
+      <BaseButton to="/applications">My applications</BaseButton>
     </EmptyState>
 
     <EmptyState v-else-if="!adoptable" :title="`${animal.name} is no longer available.`" heading="h1">

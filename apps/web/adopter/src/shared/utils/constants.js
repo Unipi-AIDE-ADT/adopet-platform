@@ -51,6 +51,13 @@ export const HOUSING_TYPES = {
   HOUSE: 'House',
 }
 
+export const APPLICATION_STATUS = {
+  PENDING: 'In review',
+  APPROVED: 'Approved',
+  REJECTED: 'Not approved',
+  WITHDRAWN: 'Withdrawn',
+}
+
 /** Animals in these states accept applications. */
 export const ADOPTABLE = ['AVAILABLE', 'RESERVED']
 

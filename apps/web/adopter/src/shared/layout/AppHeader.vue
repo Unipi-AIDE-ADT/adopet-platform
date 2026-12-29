@@ -30,7 +30,7 @@ async function signOut() {
 </script>
 
 <template>
-  <header class="topbar">
+  <header class="topbar" :class="{ 'signed-in': user }">
     <RouterLink class="logo" to="/">
       <svg viewBox="0 0 22 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75">
         <rect x="3" y="2" width="16" height="24" rx="3" />
@@ -45,7 +45,8 @@ async function signOut() {
       <RouterLink v-if="!user" :to="signInLink">Sign in</RouterLink>
       <template v-else>
         <span v-if="signOutError" class="field-error" role="alert">{{ signOutError }}</span>
-        <RouterLink to="/saved">Saved <span v-if="savedCount" class="count">{{ savedCount }}</span></RouterLink>
+        <RouterLink to="/saved">Saved <span v-if="savedCount" class="badge">{{ savedCount }}</span></RouterLink>
+        <RouterLink to="/applications">Applications</RouterLink>
         <span class="nm">{{ firstName }}</span>
         <button type="button" class="texty" @click="signOut">Sign out</button>
       </template>
@@ -54,5 +55,9 @@ async function signOut() {
 </template>
 
 <style scoped>
-.count { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: .72rem; font-weight: 700; }
+/* On a phone, the links of a signed-in user need a row of their own. */
+@media (max-width: 720px) {
+  .signed-in .search { grid-column: auto; order: 0; }
+  .signed-in .nav { grid-column: 1 / -1; justify-content: space-between; margin: 0 -.5rem; }
+}
 </style>

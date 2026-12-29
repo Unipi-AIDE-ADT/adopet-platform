@@ -5,5 +5,7 @@ export default {
   list: () => http.get('/applications'),
   /** { animalId, message } → { applicationId, hoursAloneWarning } */
   submit: (application) => http.post('/applications', application),
+  /** The approved applications, newest decision first. */
+  adoptions: () => http.get('/adoptions'),
   withdraw: (id) => http.post(`/applications/${encodeURIComponent(id)}/withdraw`),
 }

@@ -47,7 +47,7 @@ async function signOut() {
         <span v-if="signOutError" class="field-error" role="alert">{{ signOutError }}</span>
         <RouterLink to="/saved">Saved <span v-if="savedCount" class="badge">{{ savedCount }}</span></RouterLink>
         <RouterLink to="/applications">Applications</RouterLink>
-        <span class="nm">{{ firstName }}</span>
+        <RouterLink to="/profile" :aria-label="`${firstName}, your profile`"><span class="name">{{ firstName }}</span></RouterLink>
         <button type="button" class="texty" @click="signOut">Sign out</button>
       </template>
     </nav>
@@ -55,9 +55,16 @@ async function signOut() {
 </template>
 
 <style scoped>
+.name { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
+
 /* On a phone, the links of a signed-in user need a row of their own. */
 @media (max-width: 720px) {
   .signed-in .search { grid-column: auto; order: 0; }
   .signed-in .nav { grid-column: 1 / -1; justify-content: space-between; margin: 0 -.5rem; }
+  .name { max-width: 4.5rem; }
+}
+@media (max-width: 374px) {
+  .signed-in .nav > * { padding: .4rem .3rem; font-size: .82rem; }
+  .name { max-width: 3.5rem; }
 }
 </style>

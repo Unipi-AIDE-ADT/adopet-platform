@@ -1,0 +1,144 @@
+package org.unipi.adopet.service.impl;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.bson.types.ObjectId;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import org.unipi.adopet.dto.request.AnimalRequest;
+import org.unipi.adopet.dto.response.AnimalDetailResponse;
+import org.unipi.adopet.dto.response.AnimalSummaryResponse;
+import org.unipi.adopet.dto.response.PageResponse;
+import org.unipi.adopet.mapper.AnimalMapper;
+import org.unipi.adopet.model.Animal;
+import org.unipi.adopet.model.Shelter;
+import org.unipi.adopet.model.embedded.ShelterSummary;
+import org.unipi.adopet.model.embedded.Stay;
+import org.unipi.adopet.model.enums.AnimalStatus;
+import org.unipi.adopet.repository.BreedCatalog;
+import org.unipi.adopet.repository.mongodb.AnimalRepository;
+import org.unipi.adopet.repository.mongodb.ShelterRepository;
+import org.unipi.adopet.repository.redis.AnimalCache;
+import org.unipi.adopet.repository.redis.DashboardCache;
+import org.unipi.adopet.repository.redis.SearchCache;
+import org.unipi.adopet.repository.storage.PhotoStorage;
+import org.unipi.adopet.security.AuthenticatedUser;
+import org.unipi.adopet.service.StaffAnimalService;
+import org.unipi.adopet.service.exception.BadRequestException;
+import org.unipi.adopet.service.exception.NotFoundException;
+import org.unipi.adopet.sync.GraphOutboxWriter;
+import org.unipi.adopet.util.AfterCommit;
+
+@Service
+@RequiredArgsConstructor
+public class StaffAnimalServiceImpl implements StaffAnimalService {
+
+    private final AnimalRepository animalRepository;
+    private final ShelterRepository shelterRepository;
+    private final ShelterAccess shelterAccess;
+    private final BreedCatalog breedCatalog;
+    private final AnimalMapper animalMapper;
+    private final PhotoStorage photoStorage;
+    private final GraphOutboxWriter graphOutboxWriter;
+    private final AnimalCache animalCache;
+    private final SearchCache searchCache;
+    private final DashboardCache dashboardCache;
+
+    @Override
+    public PageResponse<AnimalSummaryResponse> list(AuthenticatedUser staff, AnimalStatus status, Pageable pageable) {
+        return PageResponse.from(animalRepository.findInShelter(staff.shelterId(), status, pageable)
+                .map(animalMapper::toSummary));
+    }
+
+    @Override
+    public AnimalDetailResponse get(AuthenticatedUser staff, String animalId) {
+        return animalMapper.toDetail(shelterAccess.loadOwnAnimal(animalId, staff), List.of());
+    }
+
+    @Override
+    @Transactional
+    public AnimalDetailResponse create(AuthenticatedUser staff, AnimalRequest request) {
+        checkBreed(request);
+        Shelter shelter = shelterRepository.findById(staff.shelterId())
+                .orElseThrow(() -> new NotFoundException("Shelter " + staff.shelterId() + " not found"));
+        Instant now = Instant.now();
+
+        Animal animal = new Animal();
+        animalMapper.copyInto(request, animal);
+        animal.setId(new ObjectId().toHexString());
+        animal.setShelter(ShelterSummary.withLocation(shelter));
+        animal.setStatus(AnimalStatus.AVAILABLE);
+        animal.setStays(new ArrayList<>(List.of(Stay.builder()
+                .intakeDate(now)
+                .intakeType(request.intakeType())
+                .intakeCondition(request.intakeCondition())
+                .foundLocation(request.foundLocation())
+                .build())));
+        animal.setUpdatedAt(now);
+
+        Animal saved = animalRepository.insert(animal);
+        graphOutboxWriter.animalUpserted(saved);
+        String shelterId = staff.shelterId();
+        AfterCommit.run(() -> {
+            searchCache.invalidateAll();
+            dashboardCache.evict(shelterId);
+        });
+        return animalMapper.toDetail(saved, List.of());
+    }
+
+    @Override
+    @Transactional
+    public AnimalDetailResponse update(AuthenticatedUser staff, String animalId, AnimalRequest request) {
+        if (request.version() == null) {
+            throw new BadRequestException("version is required when editing an animal");
+        }
+        checkBreed(request);
+        Animal animal = shelterAccess.loadOwnAnimal(animalId, staff);
+        animalMapper.copyInto(request, animal);
+        animal.setVersion(request.version());          // the version the form was loaded with
+        animal.setUpdatedAt(Instant.now());
+        Animal saved = animalRepository.save(animal);  // fails with 409 if someone saved in between
+
+        graphOutboxWriter.animalUpserted(saved);
+        String shelterId = staff.shelterId();
+        AfterCommit.run(() -> {
+            animalCache.evict(animalId);
+            searchCache.invalidateAll();
+            dashboardCache.evict(shelterId);
+        });
+        return animalMapper.toDetail(saved, List.of());
+    }
+
+    @Override
+    public AnimalDetailResponse addPhoto(AuthenticatedUser staff, String animalId, MultipartFile file) {
+        shelterAccess.loadOwnAnimal(animalId, staff);
+        String key = photoStorage.upload(staff.shelterId(), animalId, file);
+        animalRepository.addPhoto(animalId, key, Instant.now());
+        animalCache.evict(animalId);
+        searchCache.invalidateAll();
+        return get(staff, animalId);
+    }
+
+    @Override
+    public void deletePhoto(AuthenticatedUser staff, String animalId, String key) {
+        Animal animal = shelterAccess.loadOwnAnimal(animalId, staff);
+        if (!animal.getPhotos().contains(key)) {
+            throw new NotFoundException("Photo not found");
+        }
+        animalRepository.removePhoto(animalId, key, Instant.now());
+        photoStorage.delete(key);
+        animalCache.evict(animalId);
+        searchCache.invalidateAll();
+    }
+
+    private void checkBreed(AnimalRequest request) {
+        if (!breedCatalog.exists(request.species(), request.breed())) {
+            throw new BadRequestException("Unknown breed for " + request.species() + ": " + request.breed());
+        }
+    }
+}

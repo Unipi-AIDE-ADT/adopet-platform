@@ -25,4 +25,12 @@ public interface AnimalRepository extends MongoRepository<Animal, String>, Anima
     @Query("{ '_id': ?0, 'status': ?1 }")
     @Update("{ '$set': { 'status': ?2, 'updatedAt': ?3 }, '$inc': { 'version': 1 } }")
     long changeStatus(String animalId, AnimalStatus from, AnimalStatus to, Instant now);
+    @Query("{ '_id': ?0 }")
+    @Update("{ '$push': { 'photos': ?1 }, '$set': { 'updatedAt': ?2 }, '$inc': { 'version': 1 } }")
+    void addPhoto(String animalId, String key, Instant now);
+
+    @Query("{ '_id': ?0 }")
+    @Update("{ '$pull': { 'photos': ?1 }, '$set': { 'updatedAt': ?2 }, '$inc': { 'version': 1 } }")
+    void removePhoto(String animalId, String key, Instant now);
+
 }

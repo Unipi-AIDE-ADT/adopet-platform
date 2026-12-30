@@ -12,6 +12,11 @@ import org.unipi.adopet.util.DateUtils;
 import java.util.List;
 import org.unipi.adopet.dto.response.AnimalDetailResponse;
 import org.unipi.adopet.model.embedded.Medical;
+import java.util.HashSet;
+import org.unipi.adopet.dto.request.AnimalRequest;
+import org.unipi.adopet.model.embedded.CareRequirements;
+import org.unipi.adopet.model.embedded.Medical;
+
 
 @Component
 @RequiredArgsConstructor
@@ -64,6 +69,30 @@ public class AnimalMapper {
         Medical medical = animal.getMedical() == null ? new Medical() : animal.getMedical();
         return new CompareResponse(toSummary(animal), animal.getRequirements(),
                 medical.isVaccinated(), medical.isNeutered(), match);
+    }
+    /** Copies the form into the animal. Leaves id, shelter, status, stays, photos and medical records alone. */
+    public void copyInto(AnimalRequest r, Animal animal) {
+        animal.setName(r.name());
+        animal.setSpecies(r.species());
+        animal.setBreed(r.breed());
+        animal.setColor(r.color());
+        animal.setSex(r.sex());
+        animal.setBirthDate(r.birthDate());
+        animal.setSize(r.size());
+        animal.setTraits(r.traits() == null ? new HashSet<>() : new HashSet<>(r.traits()));
+        animal.setDescription(r.description());
+        AnimalRequest.RequirementsInput q = r.requirements();
+        animal.setRequirements(q == null ? null : CareRequirements.builder()
+                .minExperience(q.minExperience())
+                .maxHoursAlone(q.maxHoursAlone())
+                .okWithChildren(q.okWithChildren())
+                .okWithOtherPets(q.okWithOtherPets())
+                .needsGarden(q.needsGarden())
+                .build());
+        Medical medical = animal.getMedical() == null ? Medical.builder().build() : animal.getMedical();
+        medical.setVaccinated(r.vaccinated());
+        medical.setNeutered(r.neutered());
+        animal.setMedical(medical);
     }
 
 }

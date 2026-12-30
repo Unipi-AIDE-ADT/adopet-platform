@@ -1,7 +1,10 @@
 package org.unipi.adopet.sync;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,20 +35,28 @@ public class GraphOutboxProcessor {
         try {
             apply(entry);
             graphOutboxRepository.markDone(entryId, Instant.now());
+            log.info("Graph updated: {} {}", entry.getType(), ids(entry));
         } catch (RuntimeException e) {
             int attempts = entry.getAttempts() + 1;
             OutboxStatus next = attempts >= MAX_ATTEMPTS ? OutboxStatus.FAILED : OutboxStatus.PENDING;
             graphOutboxRepository.recordFailure(entryId, next, attempts, String.valueOf(e.getMessage()));
             log.warn("Graph sync failed for {} ({}), attempt {}: {}", entryId, entry.getType(), attempts, e.getMessage());
+            if (next == OutboxStatus.FAILED) {
+                log.error("Graph sync gave up on {} ({}) {} after {} attempts",
+                        entryId, entry.getType(), ids(entry), attempts);
+            }
         }
     }
 
     /** Picks up whatever the "try now" missed: Neo4j was down, or the API stopped after a commit. */
     @Scheduled(fixedDelayString = "${adopet.graph-sync.interval-ms}")
     public void retryPending() {
-        graphOutboxRepository.findTop200ByStatusAndCreatedAtBeforeOrderByCreatedAt(
-                        OutboxStatus.PENDING, Instant.now().minusSeconds(2))
-                .forEach(entry -> tryProcess(entry.getId()));
+        List<GraphOutboxEntry> pending = graphOutboxRepository.findTop200ByStatusAndCreatedAtBeforeOrderByCreatedAt(
+                OutboxStatus.PENDING, Instant.now().minusSeconds(2));
+        if (!pending.isEmpty()) {
+            log.info("Retrying {} pending graph changes", pending.size());
+            pending.forEach(entry -> tryProcess(entry.getId()));
+        }
     }
 
     private void apply(GraphOutboxEntry entry) {
@@ -95,6 +106,14 @@ public class GraphOutboxProcessor {
                     SET a.status = 'ADOPTED'
                     """, p);
         }
+    }
+
+    /** Who and what the change is about. The rest of the payload can hold names, which stay out of the log. */
+    private static String ids(GraphOutboxEntry entry) {
+        return Stream.of("adopterId", "animalId")
+                .filter(entry.getPayload()::containsKey)
+                .map(key -> key + "=" + entry.getPayload().get(key))
+                .collect(Collectors.joining(" "));
     }
 
     private void run(String cypher, Map<String, Object> params) {

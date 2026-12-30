@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,7 @@ import org.unipi.adopet.service.exception.NotFoundException;
 import org.unipi.adopet.util.AfterCommit;
 import org.unipi.adopet.util.Statuses;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ApplicationServiceImpl implements ApplicationService {
@@ -83,7 +85,9 @@ public class ApplicationServiceImpl implements ApplicationService {
 
         String animalId = animal.getId();
         String shelterId = animal.getShelter().getId();
+        String applicationId = saved.getId();
         AfterCommit.run(() -> {
+            log.info("Application {} submitted: adopter {}, animal {}, shelter {}", applicationId, userId, animalId, shelterId);
             animalCache.evict(animalId);
             searchCache.invalidateAll();
             dashboardCache.evict(shelterId);
@@ -111,6 +115,7 @@ public class ApplicationServiceImpl implements ApplicationService {
         animalReservations.releaseIfNoPending(animalId);
 
         AfterCommit.run(() -> {
+            log.info("Application {} withdrawn: adopter {}, animal {}", applicationId, userId, animalId);
             animalCache.evict(animalId);
             searchCache.invalidateAll();
             dashboardCache.evict(shelterId);

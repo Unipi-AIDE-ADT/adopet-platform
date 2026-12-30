@@ -32,6 +32,8 @@ public class GraphSchemaInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        long start = System.currentTimeMillis();
+        log.info("Creating the graph schema in Neo4j");
         SCHEMA.forEach(statement -> neo4j.query(statement).run());
 
         List<String> traits = Arrays.stream(Trait.values()).map(Enum::name).toList();
@@ -46,6 +48,7 @@ public class GraphSchemaInitializer implements ApplicationRunner {
                 .bind(breeds).to("rows")
                 .run();
 
-        log.info("Graph schema ready: {} traits, {} breeds", traits.size(), breeds.size());
+        log.info("Graph schema ready in {} ms: {} traits, {} breeds",
+                System.currentTimeMillis() - start, traits.size(), breeds.size());
     }
 }

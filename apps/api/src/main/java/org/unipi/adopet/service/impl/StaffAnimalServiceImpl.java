@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.bson.types.ObjectId;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +36,7 @@ import org.unipi.adopet.service.exception.NotFoundException;
 import org.unipi.adopet.sync.GraphOutboxWriter;
 import org.unipi.adopet.util.AfterCommit;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class StaffAnimalServiceImpl implements StaffAnimalService {
@@ -86,6 +88,7 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
         graphOutboxWriter.animalUpserted(saved);
         String shelterId = staff.shelterId();
         AfterCommit.run(() -> {
+            log.info("Animal {} added to shelter {} by user {}", saved.getId(), shelterId, staff.id());
             searchCache.invalidateAll();
             dashboardCache.evict(shelterId);
         });
@@ -108,6 +111,7 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
         graphOutboxWriter.animalUpserted(saved);
         String shelterId = staff.shelterId();
         AfterCommit.run(() -> {
+            log.info("Animal {} edited by user {}, now version {}", animalId, staff.id(), saved.getVersion());
             animalCache.evict(animalId);
             searchCache.invalidateAll();
             dashboardCache.evict(shelterId);
@@ -120,6 +124,7 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
         shelterAccess.loadOwnAnimal(animalId, staff);
         String key = photoStorage.upload(staff.shelterId(), animalId, file);
         animalRepository.addPhoto(animalId, key, Instant.now());
+        log.info("Photo added to animal {} by user {}", animalId, staff.id());
         animalCache.evict(animalId);
         searchCache.invalidateAll();
         dashboardCache.evict(staff.shelterId());
@@ -134,6 +139,7 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
         }
         animalRepository.removePhoto(animalId, key, Instant.now());
         photoStorage.delete(key);
+        log.info("Photo deleted from animal {} by user {}", animalId, staff.id());
         animalCache.evict(animalId);
         searchCache.invalidateAll();
         dashboardCache.evict(staff.shelterId());

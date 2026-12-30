@@ -22,6 +22,9 @@ import org.unipi.adopet.config.MongoReadProperties;
 import org.unipi.adopet.dto.request.AnimalSearchRequest;
 import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.util.Statuses;
+import org.jspecify.annotations.Nullable;
+import org.unipi.adopet.model.enums.AnimalStatus;
+
 
 @RequiredArgsConstructor
 public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
@@ -43,7 +46,6 @@ public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
             return mongo.count(count, Animal.class);
         });
     }
-
     @Override
     public Page<GeoResult<Animal>> searchNear(AnimalSearchRequest f, Pageable pageable) {
         NearQuery near = NearQuery.near(new GeoJsonPoint(f.lng(), f.lat()))
@@ -60,6 +62,17 @@ public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
                     new Circle(new Point(f.lng(), f.lat()), f.distanceKm() / EARTH_RADIUS_KM)));
             return mongo.count(new Query(new Criteria().andOperator(parts)), Animal.class);
         });
+    }
+    @Override
+    public Page<Animal> findInShelter(String shelterId, @Nullable AnimalStatus status, Pageable pageable) {
+        Criteria criteria = Criteria.where("shelter._id").is(shelterId);
+        if (status != null) {
+            criteria.and("status").is(status);
+        }
+        Query query = new Query(criteria).with(pageable);
+        query.fields().exclude("medical", "stays", "attributes");
+        List<Animal> content = mongo.find(query, Animal.class);
+        return PageableExecutionUtils.getPage(content, pageable, () -> mongo.count(new Query(criteria), Animal.class));
     }
 
     /** Cached pages follow the connection string, so an old read is not kept in Redis; later pages are configurable. */

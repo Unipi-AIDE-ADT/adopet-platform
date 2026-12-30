@@ -1,4 +1,75 @@
 package org.unipi.adopet.controller.staff;
 
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.unipi.adopet.dto.request.AnimalRequest;
+import org.unipi.adopet.dto.response.AnimalDetailResponse;
+import org.unipi.adopet.dto.response.AnimalSummaryResponse;
+import org.unipi.adopet.dto.response.PageResponse;
+import org.unipi.adopet.model.enums.AnimalStatus;
+import org.unipi.adopet.security.AuthenticatedUser;
+import org.unipi.adopet.security.CurrentUser;
+import org.unipi.adopet.service.StaffAnimalService;
+import org.unipi.adopet.util.ApiPaths;
+
+@RestController
+@RequestMapping(ApiPaths.STAFF + "/animals")
+@RequiredArgsConstructor
 public class StaffAnimalController {
+
+    private final StaffAnimalService staffAnimalService;
+
+    @GetMapping
+    public PageResponse<AnimalSummaryResponse> list(
+            @CurrentUser AuthenticatedUser staff,
+            @RequestParam(required = false) AnimalStatus status,
+            @PageableDefault(size = 20, sort = "updatedAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return staffAnimalService.list(staff, status, pageable);
+    }
+
+    @GetMapping("/{id}")
+    public AnimalDetailResponse get(@CurrentUser AuthenticatedUser staff, @PathVariable String id) {
+        return staffAnimalService.get(staff, id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public AnimalDetailResponse create(@CurrentUser AuthenticatedUser staff, @Valid @RequestBody AnimalRequest request) {
+        return staffAnimalService.create(staff, request);
+    }
+
+    @PutMapping("/{id}")
+    public AnimalDetailResponse update(@CurrentUser AuthenticatedUser staff, @PathVariable String id,
+                                       @Valid @RequestBody AnimalRequest request) {
+        return staffAnimalService.update(staff, id, request);
+    }
+
+    @PostMapping(path = "/{id}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public AnimalDetailResponse addPhoto(@CurrentUser AuthenticatedUser staff, @PathVariable String id,
+                                         @RequestPart("file") MultipartFile file) {
+        return staffAnimalService.addPhoto(staff, id, file);
+    }
+
+    @DeleteMapping("/{id}/photos")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePhoto(@CurrentUser AuthenticatedUser staff, @PathVariable String id, @RequestParam String key) {
+        staffAnimalService.deletePhoto(staff, id, key);
+    }
 }

@@ -2,6 +2,7 @@ package org.unipi.adopet.repository.redis;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
@@ -57,9 +58,9 @@ class RedisStoresTest {
         assertThat(reviewLockStore.acquire("test-app", "staff-2")).isFalse();
 
         reviewLockStore.release("test-app", "staff-2");          // not the owner: no effect
-        assertThat(reviewLockStore.holder("test-app")).contains("staff-1");
+        assertThat(reviewLockStore.holders(List.of("test-app"))).containsEntry("test-app", "staff-1");
 
         reviewLockStore.release("test-app", "staff-1");
-        assertThat(reviewLockStore.holder("test-app")).isEmpty();
+        assertThat(reviewLockStore.holders(List.of("test-app"))).isEmpty();
     }
 }

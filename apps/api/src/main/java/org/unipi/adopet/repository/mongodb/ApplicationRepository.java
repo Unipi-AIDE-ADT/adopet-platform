@@ -29,5 +29,10 @@ public interface ApplicationRepository extends MongoRepository<Application, Stri
             fields = "{ 'adopter.profile': 0 }", sort = "{ 'decidedAt': -1 }")
     List<Application> findAdoptions(String adopterId);
 
+    /** The review queue of a shelter: pending applications, oldest first, without the copied profile. */
+    @Query(value = "{ 'shelter._id': ?0, 'status': 'PENDING' }",
+            fields = "{ 'adopter.profile': 0 }", sort = "{ 'createdAt': 1 }")
+    List<Application> findPending(String shelterId);
+
 
 }

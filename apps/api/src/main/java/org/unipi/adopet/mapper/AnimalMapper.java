@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import org.unipi.adopet.dto.response.AnimalSummaryResponse;
 import org.unipi.adopet.dto.response.CompareResponse;
 import org.unipi.adopet.dto.response.MatchBreakdownResponse;
+import org.unipi.adopet.dto.response.StaffAnimalResponse;
 import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.model.embedded.ShelterSummary;
 import org.unipi.adopet.repository.storage.PhotoStorage;
@@ -95,4 +96,20 @@ public class AnimalMapper {
         animal.setMedical(medical);
     }
 
+    public StaffAnimalResponse toStaff(Animal animal) {
+        ShelterSummary shelter = animal.getShelter();
+        Medical medical = animal.getMedical() == null ? Medical.builder().build() : animal.getMedical();
+        List<StaffAnimalResponse.Photo> photos = animal.getPhotos() == null ? List.of()
+                : animal.getPhotos().stream()
+                        .map(key -> new StaffAnimalResponse.Photo(key, photoStorage.url(key)))
+                        .toList();
+        return new StaffAnimalResponse(
+                animal.getId(), animal.getName(), animal.getSpecies(), animal.getBreed(), animal.getColor(),
+                animal.getSex(), animal.getSize(), animal.getBirthDate(), animal.getStatus(),
+                animal.getTraits(), animal.getDescription(), shelter == null ? null : shelter.getName(),
+                animal.getRequirements(), medical.isVaccinated(), medical.isNeutered(),
+                medical.getRecords() == null ? List.of() : medical.getRecords(),
+                animal.getStays() == null ? List.of() : animal.getStays(),
+                photos, animal.getVersion());
+    }
 }

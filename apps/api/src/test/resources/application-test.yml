@@ -1,0 +1,26 @@
+# Settings for automated tests (SPRING_PROFILES_ACTIVE=test). The databases are the temporary ones in infra/test.
+# Every password here belongs to a throwaway container and protects nothing.
+spring:
+  mongodb:
+    uri: mongodb://localhost:27017/adopet_test?replicaSet=rs0
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 1
+  neo4j:
+    uri: bolt://localhost:7687
+    authentication:
+      username: neo4j
+      password: adopet-test
+
+adopet:
+  jwt:
+    secret: only-for-automated-tests-never-in-production
+    secure-cookies: false
+  minio:
+    endpoint: http://localhost:9000
+    access-key: minioadmin
+    secret-key: minioadmin
+    bucket: animal-photos-test
+    public-url: ${adopet.minio.endpoint}/${adopet.minio.bucket}

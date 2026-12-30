@@ -149,6 +149,23 @@ apps/api/
         └── AdopetApplicationTests.java
 ```
 
+## Tests
+
+Many tests use real databases. The `test` profile (`src/test/resources/application-test.yml`) connects them to temporary containers, defined in [`infra/test`](../../infra/test/docker-compose.yml). GitHub Actions runs all tests this way on every pull request.
+
+To run them the same way on your machine, stop the local databases first (they use the same ports). In the main folder:
+
+```powershell
+docker compose -f infra/test/docker-compose.yml up -d --wait
+docker compose -f infra/test/docker-compose.yml exec -T -e MONGO_DATABASE=adopet_test mongo mongosh --quiet /scripts/schema.js
+cd apps/api
+$env:SPRING_PROFILES_ACTIVE = "test"
+.\mvnw.cmd verify
+Remove-Item Env:SPRING_PROFILES_ACTIVE
+cd ../..
+docker compose -f infra/test/docker-compose.yml down
+```
+
 ## Business modeling
 
 - **Aggregates as documents:** each MongoDB document holds the data that changes together (an animal with its stays and medical records, an application with its household copy and status history).

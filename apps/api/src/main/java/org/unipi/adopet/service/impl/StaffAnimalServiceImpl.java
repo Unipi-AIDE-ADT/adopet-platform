@@ -11,7 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.unipi.adopet.dto.request.AnimalRequest;
-import org.unipi.adopet.dto.response.AnimalDetailResponse;
+import org.unipi.adopet.dto.request.StaffAnimalFilter;
+import org.unipi.adopet.dto.response.StaffAnimalResponse;
 import org.unipi.adopet.dto.response.AnimalSummaryResponse;
 import org.unipi.adopet.dto.response.PageResponse;
 import org.unipi.adopet.mapper.AnimalMapper;
@@ -50,19 +51,19 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
     private final DashboardCache dashboardCache;
 
     @Override
-    public PageResponse<AnimalSummaryResponse> list(AuthenticatedUser staff, AnimalStatus status, Pageable pageable) {
-        return PageResponse.from(animalRepository.findInShelter(staff.shelterId(), status, pageable)
+    public PageResponse<AnimalSummaryResponse> list(AuthenticatedUser staff, StaffAnimalFilter filter, Pageable pageable) {
+        return PageResponse.from(animalRepository.findInShelter(staff.shelterId(), filter, pageable)
                 .map(animalMapper::toSummary));
     }
 
     @Override
-    public AnimalDetailResponse get(AuthenticatedUser staff, String animalId) {
-        return animalMapper.toDetail(shelterAccess.loadOwnAnimal(animalId, staff), List.of());
+    public StaffAnimalResponse get(AuthenticatedUser staff, String animalId) {
+        return animalMapper.toStaff(shelterAccess.loadOwnAnimal(animalId, staff));
     }
 
     @Override
     @Transactional
-    public AnimalDetailResponse create(AuthenticatedUser staff, AnimalRequest request) {
+    public StaffAnimalResponse create(AuthenticatedUser staff, AnimalRequest request) {
         checkBreed(request);
         Shelter shelter = shelterRepository.findById(staff.shelterId())
                 .orElseThrow(() -> new NotFoundException("Shelter " + staff.shelterId() + " not found"));
@@ -88,12 +89,12 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
             searchCache.invalidateAll();
             dashboardCache.evict(shelterId);
         });
-        return animalMapper.toDetail(saved, List.of());
+        return animalMapper.toStaff(saved);
     }
 
     @Override
     @Transactional
-    public AnimalDetailResponse update(AuthenticatedUser staff, String animalId, AnimalRequest request) {
+    public StaffAnimalResponse update(AuthenticatedUser staff, String animalId, AnimalRequest request) {
         if (request.version() == null) {
             throw new BadRequestException("version is required when editing an animal");
         }
@@ -111,16 +112,17 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
             searchCache.invalidateAll();
             dashboardCache.evict(shelterId);
         });
-        return animalMapper.toDetail(saved, List.of());
+        return animalMapper.toStaff(saved);
     }
 
     @Override
-    public AnimalDetailResponse addPhoto(AuthenticatedUser staff, String animalId, MultipartFile file) {
+    public StaffAnimalResponse addPhoto(AuthenticatedUser staff, String animalId, MultipartFile file) {
         shelterAccess.loadOwnAnimal(animalId, staff);
         String key = photoStorage.upload(staff.shelterId(), animalId, file);
         animalRepository.addPhoto(animalId, key, Instant.now());
         animalCache.evict(animalId);
         searchCache.invalidateAll();
+        dashboardCache.evict(staff.shelterId());
         return get(staff, animalId);
     }
 
@@ -134,6 +136,7 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
         photoStorage.delete(key);
         animalCache.evict(animalId);
         searchCache.invalidateAll();
+        dashboardCache.evict(staff.shelterId());
     }
 
     private void checkBreed(AnimalRequest request) {

@@ -24,6 +24,7 @@ apps/web/admin/
 │       ├── vite.config.ts      /api proxy to the Spring Boot API (localhost:8080)
 │       └── src/
 │           ├── api/            calls to the Adopet API
+│           ├── components/     parts used on several pages
 │           ├── constants/
 │           │   ├── roles.ts    STAFF, ADMIN: name and first page
 │           │   └── labels.ts   how the console writes the API's codes

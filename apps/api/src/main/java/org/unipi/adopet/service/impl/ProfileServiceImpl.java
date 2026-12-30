@@ -3,6 +3,7 @@ package org.unipi.adopet.service.impl;
 import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.unipi.adopet.dto.request.ProfileRequest;
@@ -20,6 +21,7 @@ import org.unipi.adopet.service.exception.NotFoundException;
 import org.unipi.adopet.sync.GraphOutboxWriter;
 import org.unipi.adopet.util.AfterCommit;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProfileServiceImpl implements ProfileService {
@@ -52,6 +54,7 @@ public class ProfileServiceImpl implements ProfileService {
         Set<Trait> traits = profile.getPreferences().getTraits();
         graphOutboxWriter.preferencesReplaced(userId, traits);
         AfterCommit.run(() -> {
+            log.info("Home profile updated: user {}", userId);
             matchListStore.evict(userId);
             recommendationCache.evictAll(userId);
         });

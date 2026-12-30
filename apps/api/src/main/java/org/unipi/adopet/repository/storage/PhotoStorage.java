@@ -13,6 +13,7 @@ import io.minio.RemoveObjectArgs;
 import io.minio.SetBucketPolicyArgs;
 import io.minio.errors.MinioException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,7 @@ import org.unipi.adopet.config.MinioProperties;
 import org.unipi.adopet.service.exception.BadRequestException;
 
 /** Photo files in MinIO, public to read. MongoDB keeps only the object keys. */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class PhotoStorage {
@@ -50,8 +52,10 @@ public class PhotoStorage {
         String bucket = properties.bucket();
         if (!minio.bucketExists(BucketExistsArgs.builder().bucket(bucket).build())) {
             minio.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
+            log.info("Photo bucket created: {}", bucket);
         }
         minio.setBucketPolicy(SetBucketPolicyArgs.builder().bucket(bucket).config(PUBLIC_READ.formatted(bucket)).build());
+        log.info("Photo bucket ready: {}", bucket);
     }
 
     /** Stores the file and returns its object key. */

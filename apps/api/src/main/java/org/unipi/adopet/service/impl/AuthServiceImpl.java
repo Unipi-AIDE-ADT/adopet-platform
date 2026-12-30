@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +23,9 @@ import org.unipi.adopet.service.AuthService;
 import org.unipi.adopet.service.exception.ConflictException;
 import org.unipi.adopet.service.exception.UnauthorizedException;
 import org.unipi.adopet.sync.GraphOutboxWriter;
+import org.unipi.adopet.util.AfterCommit;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
@@ -51,6 +54,7 @@ public class AuthServiceImpl implements AuthService {
                 .build();
         User saved = userRepository.insert(adopter);
         graphOutboxWriter.adopterUpserted(saved.getId(), saved.getName());
+        AfterCommit.run(() -> log.info("Adopter registered: user {}", saved.getId()));
         return MeResponse.of(saved);
     }
 
@@ -64,9 +68,12 @@ public class AuthServiceImpl implements AuthService {
         if (user == null
                 || !passwordEncoder.matches(password, user.getPasswordHash())
                 || !allowedRoles.contains(user.getRole())) {
+            log.warn("Sign-in refused: {}", user == null ? "unknown email" : "user " + user.getId());
             throw new UnauthorizedException("Wrong email or password");
         }
-        return signIn(user, refreshTokenStore.create(user.getId()));
+        SignInResult result = signIn(user, refreshTokenStore.create(user.getId()));
+        log.info("Signed in: user {} ({})", user.getId(), user.getRole());
+        return result;
     }
 
     @Override

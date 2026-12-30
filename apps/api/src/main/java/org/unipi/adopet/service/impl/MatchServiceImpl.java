@@ -7,6 +7,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
 import org.unipi.adopet.dto.response.MatchResponse;
@@ -23,6 +24,7 @@ import org.unipi.adopet.service.exception.ConflictException;
 import org.unipi.adopet.service.exception.NotFoundException;
 import org.unipi.adopet.util.Statuses;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MatchServiceImpl implements MatchService {
@@ -54,6 +56,7 @@ public class MatchServiceImpl implements MatchService {
 
     /** Scores every adoptable animal for this adopter and stores the ranking in Redis. */
     private void rebuild(String userId) {
+        long start = System.currentTimeMillis();
         User adopter = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
         AdopterProfile home = adopter.getAdopterProfile();
         if (!MatchScoreCalculator.isComplete(home)) {
@@ -66,5 +69,6 @@ public class MatchServiceImpl implements MatchService {
                     .ifPresent(result -> scores.put(animal.getId(), (double) result.score()));
         }
         matchListStore.save(userId, scores);
+        log.info("Match list built for user {}: {} animals in {} ms", userId, scores.size(), System.currentTimeMillis() - start);
     }
 }

@@ -64,3 +64,20 @@ export const INTAKE_CONDITIONS = [
   'Neonatal',
   'Aged',
 ];
+
+/** Without "Adoption": approving an application records it. */
+export const OUTCOME_TYPES = [
+  'Transfer',
+  'Return to Owner',
+  'Euthanasia',
+  'Died',
+  'Missing',
+];
+
+export const MEDICAL_TYPES = [
+  'Vaccination',
+  'Checkup',
+  'Surgery',
+  'Dental',
+  'Microchip',
+];

@@ -86,6 +86,11 @@ export namespace AnimalApi {
     intakeType: string;
   }
 
+  export interface Outcome {
+    outcomeSubtype?: string;
+    outcomeType: string;
+  }
+
   /** The form: intake only for a new animal, version only when editing. */
   export interface Input extends Fields, Partial<Intake> {
     requirements: Requirements;
@@ -130,4 +135,37 @@ export function getBreedsApi(species: AnimalApi.Species) {
   return requestClient.get<AnimalApi.Breed[]>('/breeds', {
     params: { species },
   });
+}
+
+export function addPhotoApi(id: string, file: File) {
+  return requestClient.upload<AnimalApi.Detail>(
+    `${path(id)}/photos`,
+    { file },
+    { timeout: 60_000 },
+  );
+}
+
+export function deletePhotoApi(id: string, key: string) {
+  return requestClient.delete<void>(`${path(id)}/photos`, { params: { key } });
+}
+
+export function addMedicalRecordApi(
+  id: string,
+  record: AnimalApi.MedicalRecord,
+) {
+  return requestClient.post<AnimalApi.Detail>(
+    `${path(id)}/medical-records`,
+    record,
+  );
+}
+
+export function closeStayApi(id: string, outcome: AnimalApi.Outcome) {
+  return requestClient.post<AnimalApi.Detail>(
+    `${path(id)}/stays/close`,
+    outcome,
+  );
+}
+
+export function newIntakeApi(id: string, intake: AnimalApi.Intake) {
+  return requestClient.post<AnimalApi.Detail>(`${path(id)}/stays`, intake);
 }

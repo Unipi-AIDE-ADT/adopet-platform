@@ -11,4 +11,6 @@ public interface ReviewService {
     List<ReviewQueueItemResponse> queue(AuthenticatedUser staff);
 
     ApplicationReviewResponse open(AuthenticatedUser staff, String applicationId);
+
+    void release(AuthenticatedUser staff, String applicationId);
 }

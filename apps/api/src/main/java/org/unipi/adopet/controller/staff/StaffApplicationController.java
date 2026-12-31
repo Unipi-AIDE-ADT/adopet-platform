@@ -3,10 +3,8 @@ package org.unipi.adopet.controller.staff;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 import org.unipi.adopet.dto.response.ApplicationReviewResponse;
 import org.unipi.adopet.dto.response.ReviewQueueItemResponse;
 import org.unipi.adopet.security.AuthenticatedUser;
@@ -30,4 +28,11 @@ public class StaffApplicationController {
     public ApplicationReviewResponse open(@CurrentUser AuthenticatedUser staff, @PathVariable String id) {
         return reviewService.open(staff, id);
     }
+
+    @PostMapping("/{id}/release")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void release(@CurrentUser AuthenticatedUser staff, @PathVariable String id) {
+        reviewService.release(staff, id);
+    }
+
 }

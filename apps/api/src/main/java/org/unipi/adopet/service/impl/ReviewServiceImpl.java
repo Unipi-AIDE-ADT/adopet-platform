@@ -31,6 +31,7 @@ public class ReviewServiceImpl implements ReviewService {
     private final ShelterAccess shelterAccess;
     private final ApplicationMapper applicationMapper;
     private final ReviewLockStore reviewLockStore;
+    private final FitCheckCalculator fitCheckCalculator;
 
     @Override
     public List<ReviewQueueItemResponse> queue(AuthenticatedUser staff) {
@@ -57,7 +58,6 @@ public class ReviewServiceImpl implements ReviewService {
         return applicationMapper.toReview(application, animal,
                 fitCheckCalculator.check(application.getAdopter().getProfile(), animal));
     }
-
 
     @Override
     public void release(AuthenticatedUser staff, String applicationId) {

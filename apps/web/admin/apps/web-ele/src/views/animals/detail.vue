@@ -14,6 +14,9 @@ import { ANIMAL_STATUS } from '#/constants/labels';
 import { $t } from '#/locales';
 
 import AnimalForm from './components/animal-form.vue';
+import AnimalMedical from './components/animal-medical.vue';
+import AnimalPhotos from './components/animal-photos.vue';
+import AnimalStays from './components/animal-stays.vue';
 
 defineOptions({ name: 'AnimalDetailView' });
 
@@ -60,6 +63,11 @@ onMounted(load);
       </ElEmpty>
       <ElSkeleton v-else :rows="8" />
     </ElCard>
-    <AnimalForm v-else :animal="animal" @discard="load" @saved="show" />
+    <template v-else>
+      <AnimalForm :animal="animal" @discard="load" @saved="show" />
+      <AnimalPhotos :animal="animal" class="mt-4" @changed="show" />
+      <AnimalMedical :animal="animal" class="mt-4" @changed="show" />
+      <AnimalStays :animal="animal" class="mt-4" @changed="show" />
+    </template>
   </Page>
 </template>

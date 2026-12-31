@@ -2,6 +2,7 @@ package org.unipi.adopet.repository.redis;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -63,4 +64,26 @@ class RedisStoresTest {
         reviewLockStore.release("test-app", "staff-1");
         assertThat(reviewLockStore.holders(List.of("test-app"))).isEmpty();
     }
+
+    @Test
+    void theOwnerGetsTheFullTimeAgain() {
+        reviewLockStore.acquire("test-app", "staff-1");
+        redis.expire(RedisKeys.reviewLock("test-app"), Duration.ofSeconds(20));
+
+        assertThat(reviewLockStore.acquire("test-app", "staff-2")).isFalse();
+        assertThat(redis.getExpire(RedisKeys.reviewLock("test-app"))).isLessThanOrEqualTo(20);
+
+        assertThat(reviewLockStore.acquire("test-app", "staff-1")).isTrue();
+        assertThat(redis.getExpire(RedisKeys.reviewLock("test-app"))).isGreaterThan(20);
+    }
+
+    @Test
+    void holdersListsOnlyLockedApplications() {
+        reviewLockStore.acquire("test-app", "staff-1");
+
+        assertThat(reviewLockStore.holders(List.of("test-other", "test-app")))
+                .containsExactly(Map.entry("test-app", "staff-1"));
+        assertThat(reviewLockStore.holders(List.of())).isEmpty();
+    }
+
 }

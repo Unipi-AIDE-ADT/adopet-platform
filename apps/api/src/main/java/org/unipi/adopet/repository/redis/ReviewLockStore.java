@@ -3,35 +3,25 @@ package org.unipi.adopet.repository.redis;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 
-/** adopet:lock:application:{applicationId} - who is reviewing an application. */
+/**
+ * adopet:lock:application:{applicationId} - who is reviewing an application.
+ * When Redis fails, reviewing continues without locks: MongoDB still accepts only one decision.
+ */
 @Component
 @RequiredArgsConstructor
 public class ReviewLockStore {
 
-    private static final RedisScript<Long> RELEASE_IF_OWNER = RedisScript.of("""
-            if redis.call('GET', KEYS[1]) == ARGV[1] then
-                return redis.call('DEL', KEYS[1])
-            end
-            return 0
-            """, Long.class);
-
     private final StringRedisTemplate redis;
 
-    /** True if this staff member now holds the lock (or already held it). */
+    /** False only when a colleague is reviewing this application. */
     public boolean acquire(String applicationId, String staffId) {
         String key = RedisKeys.reviewLock(applicationId);
-        Boolean acquired = redis.opsForValue().setIfAbsent(key, staffId, RedisKeys.REVIEW_LOCK_TTL);
-        if (Boolean.TRUE.equals(acquired)) {
-            return true;
-        }
-        return staffId.equals(redis.opsForValue().get(key));
+        return SafeCache.read(() -> takeIfFree(key, staffId) || renewIfMine(key, staffId), true);
     }
 
     /** Who is reviewing each of these applications, by application id. Those that nobody reviews are left out. */
@@ -50,8 +40,22 @@ public class ReviewLockStore {
         return holders;
     }
 
-
+    /** Deletes the lock only if it is still mine. Redis checks and deletes in one command (DELEX, Redis 8.4 or newer). */
     public void release(String applicationId, String staffId) {
-        redis.execute(RELEASE_IF_OWNER, List.of(RedisKeys.reviewLock(applicationId)), staffId);
+        SafeCache.write(() -> redis.compareAndDelete(RedisKeys.reviewLock(applicationId), staffId));
+    }
+
+    /** Redis lets only one caller create the key, even when two click at the same moment. */
+    private boolean takeIfFree(String key, String staffId) {
+        return Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(key, staffId, RedisKeys.REVIEW_LOCK_TTL));
+    }
+
+    /** The same reviewer opens the page again: the full time starts again. */
+    private boolean renewIfMine(String key, String staffId) {
+        if (!staffId.equals(redis.opsForValue().get(key))) {
+            return false;
+        }
+        redis.expire(key, RedisKeys.REVIEW_LOCK_TTL);
+        return true;
     }
 }

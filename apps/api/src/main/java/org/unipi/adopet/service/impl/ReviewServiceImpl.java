@@ -12,11 +12,13 @@ import org.unipi.adopet.dto.response.ReviewQueueItemResponse;
 import org.unipi.adopet.mapper.ApplicationMapper;
 import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.model.Application;
+import org.unipi.adopet.model.enums.ApplicationStatus;
 import org.unipi.adopet.repository.mongodb.AnimalRepository;
 import org.unipi.adopet.repository.mongodb.ApplicationRepository;
 import org.unipi.adopet.repository.redis.ReviewLockStore;
 import org.unipi.adopet.security.AuthenticatedUser;
 import org.unipi.adopet.service.ReviewService;
+import org.unipi.adopet.service.exception.ConflictException;
 
 @Service
 @RequiredArgsConstructor
@@ -47,7 +49,18 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public ApplicationReviewResponse open(AuthenticatedUser staff, String applicationId) {
         Application application = shelterAccess.loadOwnApplication(applicationId, staff);
+        if (application.getStatus() == ApplicationStatus.PENDING
+                && !reviewLockStore.acquire(applicationId, staff.id())) {
+            throw new ConflictException("A colleague is reviewing this application");
+        }
         Animal animal = animalRepository.findById(application.getAnimal().getId()).orElse(null);
-        return applicationMapper.toReview(application, animal, List.of());
+        return applicationMapper.toReview(application, animal,
+                fitCheckCalculator.check(application.getAdopter().getProfile(), animal));
+    }
+
+
+    @Override
+    public void release(AuthenticatedUser staff, String applicationId) {
+        reviewLockStore.release(applicationId, staff.id());
     }
 }

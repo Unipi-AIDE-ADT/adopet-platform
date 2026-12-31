@@ -25,10 +25,10 @@ public interface StaffAnimalService {
     StaffAnimalResponse addPhoto(AuthenticatedUser staff, String animalId, MultipartFile file);
 
     void deletePhoto(AuthenticatedUser staff, String animalId, String key);
-    AnimalDetailResponse addMedicalRecord(AuthenticatedUser staff, String animalId, MedicalRecordRequest request);
+    StaffAnimalResponse addMedicalRecord(AuthenticatedUser staff, String animalId, MedicalRecordRequest request);
 
-    AnimalDetailResponse closeStay(AuthenticatedUser staff, String animalId, StayOutcomeRequest request);
+    StaffAnimalResponse closeStay(AuthenticatedUser staff, String animalId, StayOutcomeRequest request);
 
-    AnimalDetailResponse newIntake(AuthenticatedUser staff, String animalId, StayRequest request);
+    StaffAnimalResponse newIntake(AuthenticatedUser staff, String animalId, StayRequest request);
 
 }

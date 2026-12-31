@@ -43,7 +43,6 @@ import org.unipi.adopet.dto.request.StayOutcomeRequest;
 import org.unipi.adopet.dto.request.StayRequest;
 import org.unipi.adopet.model.embedded.MedicalRecord;
 import org.unipi.adopet.model.enums.ApplicationStatus;
-import org.unipi.adopet.repository.mongodb.ApplicationRepository;
 import org.unipi.adopet.service.exception.ConflictException;
 
 
@@ -157,7 +156,7 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
         dashboardCache.evict(staff.shelterId());
     }
     @Override
-    public AnimalDetailResponse addMedicalRecord(AuthenticatedUser staff, String animalId, MedicalRecordRequest request) {
+    public StaffAnimalResponse addMedicalRecord(AuthenticatedUser staff, String animalId, MedicalRecordRequest request) {
         shelterAccess.loadOwnAnimal(animalId, staff);
         MedicalRecord record = MedicalRecord.builder()
                 .type(request.type())
@@ -171,7 +170,7 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
 
     @Override
     @Transactional
-    public AnimalDetailResponse closeStay(AuthenticatedUser staff, String animalId, StayOutcomeRequest request) {
+    public StaffAnimalResponse closeStay(AuthenticatedUser staff, String animalId, StayOutcomeRequest request) {
         if ("Adoption".equalsIgnoreCase(request.outcomeType())) {
             throw new BadRequestException("Adoptions are recorded by approving an application");
         }
@@ -190,7 +189,7 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
 
     @Override
     @Transactional
-    public AnimalDetailResponse newIntake(AuthenticatedUser staff, String animalId, StayRequest request) {
+    public StaffAnimalResponse newIntake(AuthenticatedUser staff, String animalId, StayRequest request) {
         shelterAccess.loadOwnAnimal(animalId, staff);
         Instant now = Instant.now();
         Stay stay = Stay.builder()

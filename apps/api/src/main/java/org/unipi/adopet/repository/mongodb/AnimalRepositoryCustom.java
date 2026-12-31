@@ -7,7 +7,6 @@ import org.unipi.adopet.dto.request.AnimalSearchRequest;
 import org.unipi.adopet.dto.request.StaffAnimalFilter;
 import org.unipi.adopet.model.Animal;
 import org.jspecify.annotations.Nullable;
-import org.unipi.adopet.model.enums.AnimalStatus;
 import java.time.Instant;
 
 import org.unipi.adopet.model.embedded.MedicalRecord;
@@ -22,8 +21,9 @@ public interface AnimalRepositoryCustom {
 
     Page<Animal> search(AnimalSearchRequest filters, Pageable pageable);
     Page<GeoResult<Animal>> searchNear(AnimalSearchRequest filters, Pageable pageable);
-    /** One shelter's animals, in one status or in all of them. */
-    Page<Animal> findInShelter(String shelterId, @Nullable AnimalStatus status, Pageable pageable);
+    /** One shelter's animals that match the filters. */
+    Page<Animal> findInShelter(String shelterId, StaffAnimalFilter filter, Pageable pageable);
+
     void addMedicalRecord(String animalId, MedicalRecord record, Instant now);
 
     /** Closes the open stay and the animal. False if there is no open stay. */
@@ -31,7 +31,4 @@ public interface AnimalRepositoryCustom {
 
     /** Starts a new stay; the animal is AVAILABLE again. False if a stay is still open. */
     boolean openStay(String animalId, Stay stay, Instant now);
-
-
-
 }

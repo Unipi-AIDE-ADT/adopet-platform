@@ -3,7 +3,8 @@
 // Re-runnable: existing collections get their validator updated (collMod);
 // createIndex does nothing when the same index already exists.
 
-const adopet = db.getSiblingDB("adopet");
+// MONGO_DATABASE chooses another database, such as adopet_test for the automated tests.
+const adopet = db.getSiblingDB(process.env.MONGO_DATABASE || "adopet");
 
 function ensureCollection(name, schema) {
   const options = { validator: { $jsonSchema: schema }, validationLevel: "strict", validationAction: "error" };

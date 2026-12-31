@@ -17,6 +17,7 @@
   },
   "animals": {
     "title": "Animals",
+    "new": "Add animal",
     "detail": "Animal details"
   },
   "applications": {

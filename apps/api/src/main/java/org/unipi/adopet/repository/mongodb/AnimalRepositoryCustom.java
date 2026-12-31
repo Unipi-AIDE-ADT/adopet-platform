@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.geo.GeoResult;
 import org.unipi.adopet.dto.request.AnimalSearchRequest;
+import org.unipi.adopet.dto.request.StaffAnimalFilter;
 import org.unipi.adopet.model.Animal;
 import org.jspecify.annotations.Nullable;
 import org.unipi.adopet.model.enums.AnimalStatus;

@@ -3,10 +3,13 @@ name: API
 on:
   pull_request:
     branches: [main]
-    paths: ['apps/api/**', '.github/workflows/api.yml']
+    paths: ['apps/api/**', 'db/**', 'infra/test/**', '.github/workflows/api.yml']
   push:
     branches: [main]
-    paths: ['apps/api/**', '.github/workflows/api.yml']
+    paths: ['apps/api/**', 'db/**', 'infra/test/**', '.github/workflows/api.yml']
+
+permissions:
+  contents: read
 
 concurrency:
   group: api-${{ github.ref }}
@@ -15,6 +18,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_FILE: ${{ github.workspace }}/infra/test/docker-compose.yml
     defaults:
       run:
         working-directory: apps/api
@@ -25,5 +31,26 @@ jobs:
           distribution: temurin
           java-version: '27'
           cache: maven
+
+      - name: Start the test databases
+        run: |
+          docker compose up -d --wait --wait-timeout 180
+          curl --silent --fail --retry 30 --retry-delay 1 --retry-all-errors http://localhost:9000/minio/health/live
+      - name: Create the MongoDB collections and indexes
+        run: docker compose exec -T -e MONGO_DATABASE=adopet_test mongo mongosh --quiet /scripts/schema.js
+
       - name: Build and test
-        run: ./mvnw -B verify -DskipTests
+        run: ./mvnw -B verify
+        env:
+          SPRING_PROFILES_ACTIVE: test
+
+      - name: Show the database logs
+        if: failure()
+        run: docker compose logs --tail 100
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-reports
+          path: apps/api/target/surefire-reports
+          if-no-files-found: ignore

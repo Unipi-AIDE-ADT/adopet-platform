@@ -3,6 +3,7 @@ package org.unipi.adopet.repository.mongodb;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -18,8 +19,10 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.NearQuery;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.support.PageableExecutionUtils;
+import org.springframework.util.StringUtils;
 import org.unipi.adopet.config.MongoReadProperties;
 import org.unipi.adopet.dto.request.AnimalSearchRequest;
+import org.unipi.adopet.dto.request.StaffAnimalFilter;
 import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.util.Statuses;
 import org.jspecify.annotations.Nullable;
@@ -69,10 +72,20 @@ public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
         });
     }
     @Override
-    public Page<Animal> findInShelter(String shelterId, @Nullable AnimalStatus status, Pageable pageable) {
+    public Page<Animal> findInShelter(String shelterId, StaffAnimalFilter filter, Pageable pageable) {
         Criteria criteria = Criteria.where("shelter._id").is(shelterId);
-        if (status != null) {
-            criteria.and("status").is(status);
+        if (filter.status() != null) {
+            criteria.and("status").is(filter.status());
+        }
+        if (filter.species() != null) {
+            criteria.and("species").is(filter.species());
+        }
+        if (StringUtils.hasText(filter.q())) {
+            Pattern text = Pattern.compile(Pattern.quote(filter.q().trim()), Pattern.CASE_INSENSITIVE);
+            criteria.orOperator(
+                    Criteria.where("name").regex(text),
+                    Criteria.where("breed").regex(text),
+                    Criteria.where("_id").regex(text));
         }
         Query query = new Query(criteria).with(pageable);
         query.fields().exclude("medical", "stays", "attributes");

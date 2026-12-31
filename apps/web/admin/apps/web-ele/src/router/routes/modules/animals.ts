@@ -11,8 +11,21 @@ const routes: RouteRecordRaw[] = [
     meta: {
       authority: [Role.STAFF],
       icon: 'lucide:paw-print',
+      keepAlive: true,
       order: 10,
       title: $t('page.animals.title'),
+    },
+  },
+  {
+    name: 'AnimalNew',
+    path: '/animals/new',
+    component: () => import('#/views/animals/new.vue'),
+    meta: {
+      activePath: '/animals',
+      authority: [Role.STAFF],
+      hideInMenu: true,
+      hideInTab: true,
+      title: $t('page.animals.new'),
     },
   },
   {

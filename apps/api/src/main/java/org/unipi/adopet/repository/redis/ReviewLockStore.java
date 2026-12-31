@@ -1,6 +1,8 @@
 package org.unipi.adopet.repository.redis;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import lombok.RequiredArgsConstructor;
@@ -32,9 +34,22 @@ public class ReviewLockStore {
         return staffId.equals(redis.opsForValue().get(key));
     }
 
-    public Optional<String> holder(String applicationId) {
-        return Optional.ofNullable(redis.opsForValue().get(RedisKeys.reviewLock(applicationId)));
+    /** Who is reviewing each of these applications, by application id. Those that nobody reviews are left out. */
+    public Map<String, String> holders(List<String> applicationIds) {
+        if (applicationIds.isEmpty()) {
+            return Map.of();                                    // MGET needs at least one key
+        }
+        List<String> keys = applicationIds.stream().map(RedisKeys::reviewLock).toList();
+        List<String> values = SafeCache.read(() -> redis.opsForValue().multiGet(keys), List.of());
+        Map<String, String> holders = new HashMap<>();
+        for (int i = 0; i < values.size(); i++) {
+            if (values.get(i) != null) {
+                holders.put(applicationIds.get(i), values.get(i));
+            }
+        }
+        return holders;
     }
+
 
     public void release(String applicationId, String staffId) {
         redis.execute(RELEASE_IF_OWNER, List.of(RedisKeys.reviewLock(applicationId)), staffId);

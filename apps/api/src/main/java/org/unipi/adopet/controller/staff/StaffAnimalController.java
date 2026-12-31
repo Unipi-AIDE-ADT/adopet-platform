@@ -28,6 +28,9 @@ import org.unipi.adopet.security.AuthenticatedUser;
 import org.unipi.adopet.security.CurrentUser;
 import org.unipi.adopet.service.StaffAnimalService;
 import org.unipi.adopet.util.ApiPaths;
+import org.unipi.adopet.dto.request.MedicalRecordRequest;
+import org.unipi.adopet.dto.request.StayOutcomeRequest;
+import org.unipi.adopet.dto.request.StayRequest;
 
 @RestController
 @RequestMapping(ApiPaths.STAFF + "/animals")
@@ -72,4 +75,22 @@ public class StaffAnimalController {
     public void deletePhoto(@CurrentUser AuthenticatedUser staff, @PathVariable String id, @RequestParam String key) {
         staffAnimalService.deletePhoto(staff, id, key);
     }
+    @PostMapping("/{id}/medical-records")
+    public AnimalDetailResponse addMedicalRecord(@CurrentUser AuthenticatedUser staff, @PathVariable String id,
+                                                 @Valid @RequestBody MedicalRecordRequest request) {
+        return staffAnimalService.addMedicalRecord(staff, id, request);
+    }
+
+    @PostMapping("/{id}/stays/close")
+    public AnimalDetailResponse closeStay(@CurrentUser AuthenticatedUser staff, @PathVariable String id,
+                                          @Valid @RequestBody StayOutcomeRequest request) {
+        return staffAnimalService.closeStay(staff, id, request);
+    }
+
+    @PostMapping("/{id}/stays")
+    public AnimalDetailResponse newIntake(@CurrentUser AuthenticatedUser staff, @PathVariable String id,
+                                          @Valid @RequestBody StayRequest request) {
+        return staffAnimalService.newIntake(staff, id, request);
+    }
+
 }

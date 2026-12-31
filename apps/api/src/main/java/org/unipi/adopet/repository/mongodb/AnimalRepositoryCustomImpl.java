@@ -25,6 +25,13 @@ import org.unipi.adopet.dto.request.AnimalSearchRequest;
 import org.unipi.adopet.dto.request.StaffAnimalFilter;
 import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.util.Statuses;
+import org.jspecify.annotations.Nullable;
+import org.unipi.adopet.model.enums.AnimalStatus;
+import java.time.Instant;
+
+import org.unipi.adopet.model.embedded.MedicalRecord;
+import org.unipi.adopet.model.embedded.Stay;
+import org.springframework.data.mongodb.core.query.Update;
 
 
 @RequiredArgsConstructor
@@ -84,6 +91,39 @@ public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
         query.fields().exclude("medical", "stays", "attributes");
         List<Animal> content = mongo.find(query, Animal.class);
         return PageableExecutionUtils.getPage(content, pageable, () -> mongo.count(new Query(criteria), Animal.class));
+    }
+    @Override
+    public void addMedicalRecord(String animalId, MedicalRecord record, Instant now) {
+        mongo.updateFirst(Query.query(Criteria.where("_id").is(animalId)),
+                new Update().push("medical.records", record).set("updatedAt", now).inc("version", 1),
+                Animal.class);
+    }
+
+    @Override
+    public boolean closeStay(String animalId, String outcomeType, @Nullable String outcomeSubtype, Instant now) {
+        Query withOpenStay = Query.query(Criteria.where("_id").is(animalId)
+                .and("stays").elemMatch(Criteria.where("outcomeDate").is(null)));
+        Update close = new Update()
+                .set("stays.$[open].outcomeDate", now)
+                .set("stays.$[open].outcomeType", outcomeType)
+                .set("stays.$[open].outcomeSubtype", outcomeSubtype)
+                .set("status", AnimalStatus.CLOSED)
+                .set("updatedAt", now)
+                .inc("version", 1)
+                .filterArray(Criteria.where("open.outcomeDate").is(null));
+        return mongo.updateFirst(withOpenStay, close, Animal.class).getModifiedCount() == 1;
+    }
+
+    @Override
+    public boolean openStay(String animalId, Stay stay, Instant now) {
+        Query noOpenStay = Query.query(Criteria.where("_id").is(animalId)
+                .and("stays").not().elemMatch(Criteria.where("outcomeDate").is(null)));
+        Update intake = new Update()
+                .push("stays", stay)
+                .set("status", AnimalStatus.AVAILABLE)
+                .set("updatedAt", now)
+                .inc("version", 1);
+        return mongo.updateFirst(noOpenStay, intake, Animal.class).getModifiedCount() == 1;
     }
 
     /** Cached pages follow the connection string, so an old read is not kept in Redis; later pages are configurable. */

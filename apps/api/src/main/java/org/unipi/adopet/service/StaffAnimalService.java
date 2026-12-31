@@ -8,6 +8,9 @@ import org.unipi.adopet.dto.response.StaffAnimalResponse;
 import org.unipi.adopet.dto.response.AnimalSummaryResponse;
 import org.unipi.adopet.dto.response.PageResponse;
 import org.unipi.adopet.security.AuthenticatedUser;
+import org.unipi.adopet.dto.request.MedicalRecordRequest;
+import org.unipi.adopet.dto.request.StayOutcomeRequest;
+import org.unipi.adopet.dto.request.StayRequest;
 
 public interface StaffAnimalService {
 
@@ -22,4 +25,10 @@ public interface StaffAnimalService {
     StaffAnimalResponse addPhoto(AuthenticatedUser staff, String animalId, MultipartFile file);
 
     void deletePhoto(AuthenticatedUser staff, String animalId, String key);
+    StaffAnimalResponse addMedicalRecord(AuthenticatedUser staff, String animalId, MedicalRecordRequest request);
+
+    StaffAnimalResponse closeStay(AuthenticatedUser staff, String animalId, StayOutcomeRequest request);
+
+    StaffAnimalResponse newIntake(AuthenticatedUser staff, String animalId, StayRequest request);
+
 }

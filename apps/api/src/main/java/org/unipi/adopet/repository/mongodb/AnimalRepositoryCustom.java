@@ -6,6 +6,12 @@ import org.springframework.data.geo.GeoResult;
 import org.unipi.adopet.dto.request.AnimalSearchRequest;
 import org.unipi.adopet.dto.request.StaffAnimalFilter;
 import org.unipi.adopet.model.Animal;
+import org.jspecify.annotations.Nullable;
+import java.time.Instant;
+
+import org.unipi.adopet.model.embedded.MedicalRecord;
+import org.unipi.adopet.model.embedded.Stay;
+
 
 
 public interface AnimalRepositoryCustom {
@@ -17,4 +23,12 @@ public interface AnimalRepositoryCustom {
     Page<GeoResult<Animal>> searchNear(AnimalSearchRequest filters, Pageable pageable);
     /** One shelter's animals that match the filters. */
     Page<Animal> findInShelter(String shelterId, StaffAnimalFilter filter, Pageable pageable);
+
+    void addMedicalRecord(String animalId, MedicalRecord record, Instant now);
+
+    /** Closes the open stay and the animal. False if there is no open stay. */
+    boolean closeStay(String animalId, String outcomeType, @Nullable String outcomeSubtype, Instant now);
+
+    /** Starts a new stay; the animal is AVAILABLE again. False if a stay is still open. */
+    boolean openStay(String animalId, Stay stay, Instant now);
 }

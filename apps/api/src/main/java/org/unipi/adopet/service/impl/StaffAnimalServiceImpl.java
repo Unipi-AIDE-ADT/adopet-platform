@@ -24,6 +24,7 @@ import org.unipi.adopet.model.embedded.Stay;
 import org.unipi.adopet.model.enums.AnimalStatus;
 import org.unipi.adopet.repository.BreedCatalog;
 import org.unipi.adopet.repository.mongodb.AnimalRepository;
+import org.unipi.adopet.repository.mongodb.ApplicationRepository;
 import org.unipi.adopet.repository.mongodb.ShelterRepository;
 import org.unipi.adopet.repository.redis.AnimalCache;
 import org.unipi.adopet.repository.redis.DashboardCache;
@@ -35,6 +36,15 @@ import org.unipi.adopet.service.exception.BadRequestException;
 import org.unipi.adopet.service.exception.NotFoundException;
 import org.unipi.adopet.sync.GraphOutboxWriter;
 import org.unipi.adopet.util.AfterCommit;
+import java.time.ZoneOffset;
+
+import org.unipi.adopet.dto.request.MedicalRecordRequest;
+import org.unipi.adopet.dto.request.StayOutcomeRequest;
+import org.unipi.adopet.dto.request.StayRequest;
+import org.unipi.adopet.model.embedded.MedicalRecord;
+import org.unipi.adopet.model.enums.ApplicationStatus;
+import org.unipi.adopet.service.exception.ConflictException;
+
 
 @Slf4j
 @Service
@@ -51,6 +61,7 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
     private final AnimalCache animalCache;
     private final SearchCache searchCache;
     private final DashboardCache dashboardCache;
+    private final ApplicationRepository applicationRepository;
 
     @Override
     public PageResponse<AnimalSummaryResponse> list(AuthenticatedUser staff, StaffAnimalFilter filter, Pageable pageable) {
@@ -144,6 +155,66 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
         searchCache.invalidateAll();
         dashboardCache.evict(staff.shelterId());
     }
+    @Override
+    public StaffAnimalResponse addMedicalRecord(AuthenticatedUser staff, String animalId, MedicalRecordRequest request) {
+        shelterAccess.loadOwnAnimal(animalId, staff);
+        MedicalRecord record = MedicalRecord.builder()
+                .type(request.type())
+                .date(request.date().atStartOfDay(ZoneOffset.UTC).toInstant())
+                .note(request.note())
+                .build();
+        animalRepository.addMedicalRecord(animalId, record, Instant.now());
+        animalCache.evict(animalId);
+        return get(staff, animalId);
+    }
+
+    @Override
+    @Transactional
+    public StaffAnimalResponse closeStay(AuthenticatedUser staff, String animalId, StayOutcomeRequest request) {
+        if ("Adoption".equalsIgnoreCase(request.outcomeType())) {
+            throw new BadRequestException("Adoptions are recorded by approving an application");
+        }
+        shelterAccess.loadOwnAnimal(animalId, staff);
+        if (applicationRepository.existsByAnimalIdAndStatus(animalId, ApplicationStatus.PENDING)) {
+            throw new ConflictException("Decide the pending applications for this animal first");
+        }
+        if (!animalRepository.closeStay(animalId, request.outcomeType(), request.outcomeSubtype(), Instant.now())) {
+            throw new ConflictException("This animal has no open stay");
+        }
+
+        graphOutboxWriter.animalStatusChanged(animalId, AnimalStatus.CLOSED);
+        evictAnimal(animalId, staff.shelterId());
+        return get(staff, animalId);
+    }
+
+    @Override
+    @Transactional
+    public StaffAnimalResponse newIntake(AuthenticatedUser staff, String animalId, StayRequest request) {
+        shelterAccess.loadOwnAnimal(animalId, staff);
+        Instant now = Instant.now();
+        Stay stay = Stay.builder()
+                .intakeDate(now)
+                .intakeType(request.intakeType())
+                .intakeCondition(request.intakeCondition())
+                .foundLocation(request.foundLocation())
+                .build();
+        if (!animalRepository.openStay(animalId, stay, now)) {
+            throw new ConflictException("This animal is already in the shelter");
+        }
+
+        graphOutboxWriter.animalStatusChanged(animalId, AnimalStatus.AVAILABLE);
+        evictAnimal(animalId, staff.shelterId());
+        return get(staff, animalId);
+    }
+
+    private void evictAnimal(String animalId, String shelterId) {
+        AfterCommit.run(() -> {
+            animalCache.evict(animalId);
+            searchCache.invalidateAll();
+            dashboardCache.evict(shelterId);
+        });
+    }
+
 
     private void checkBreed(AnimalRequest request) {
         if (!breedCatalog.exists(request.species(), request.breed())) {

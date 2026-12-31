@@ -13,4 +13,9 @@ public interface ReviewService {
     ApplicationReviewResponse open(AuthenticatedUser staff, String applicationId);
 
     void release(AuthenticatedUser staff, String applicationId);
+
+    void approve(AuthenticatedUser staff, String applicationId, String note);
+
+    void reject(AuthenticatedUser staff, String applicationId, String note);
+
 }

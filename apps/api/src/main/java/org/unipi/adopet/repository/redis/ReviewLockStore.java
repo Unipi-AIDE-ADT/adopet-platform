@@ -40,7 +40,7 @@ public class ReviewLockStore {
         return holders;
     }
 
-    /** Deletes the lock only if it is still mine. Redis checks and deletes in one command (DELEX, Redis 8.4 or newer). */
+    /** Deletes the lock only if it is still mine. Redis checks and deletes in one command. */
     public void release(String applicationId, String staffId) {
         SafeCache.write(() -> redis.compareAndDelete(RedisKeys.reviewLock(applicationId), staffId));
     }

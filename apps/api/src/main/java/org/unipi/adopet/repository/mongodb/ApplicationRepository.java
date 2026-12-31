@@ -1,5 +1,6 @@
 package org.unipi.adopet.repository.mongodb;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import org.springframework.data.mongodb.repository.Update;
@@ -35,4 +36,16 @@ public interface ApplicationRepository extends MongoRepository<Application, Stri
     List<Application> findPending(String shelterId);
 
 
+    /** PENDING -> APPROVED or REJECTED. Returns 0 if this shelter has no pending application with this id. */
+    @Query("{ '_id': ?0, 'shelter._id': ?1, 'status': 'PENDING' }")
+    @Update("{ '$set': { 'status': ?2, 'decidedAt': ?5, 'staffNote': ?3 }, "
+            + "'$push': { 'history': { 'status': ?2, 'at': ?5, 'by': ?4 } } }")
+    long decide(String applicationId, String shelterId, ApplicationStatus decision,
+                @Nullable String note, String staffId, Instant now);
+
+    /** Rejects every application for the animal that is still pending. */
+    @Query("{ 'animal._id': ?0, 'status': 'PENDING' }")
+    @Update("{ '$set': { 'status': 'REJECTED', 'decidedAt': ?3, 'staffNote': ?1 }, "
+            + "'$push': { 'history': { 'status': 'REJECTED', 'at': ?3, 'by': ?2 } } }")
+    void rejectPending(String animalId, String note, String staffId, Instant now);
 }

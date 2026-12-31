@@ -33,4 +33,9 @@ public interface AnimalRepository extends MongoRepository<Animal, String>, Anima
     @Update("{ '$pull': { 'photos': ?1 }, '$set': { 'updatedAt': ?2 }, '$inc': { 'version': 1 } }")
     void removePhoto(String animalId, String key, Instant now);
 
+    /** Adoptable -> ADOPTED, and closes the open stay. Returns 0 if the animal is not adoptable or has no open stay. */
+    @Query("{ '_id': ?0, 'status': { '$in': ?1 }, 'stays': { '$elemMatch': { 'outcomeDate': null } } }")
+    @Update("{ '$set': { 'status': 'ADOPTED', 'updatedAt': ?2, "
+            + "'stays.$.outcomeDate': ?2, 'stays.$.outcomeType': 'Adoption' }, '$inc': { 'version': 1 } }")
+    long adopt(String animalId, Collection<AnimalStatus> adoptable, Instant now);
 }

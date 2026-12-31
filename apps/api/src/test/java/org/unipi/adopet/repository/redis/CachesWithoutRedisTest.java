@@ -54,7 +54,19 @@ class CachesWithoutRedisTest {
         }).doesNotThrowAnyException();
     }
 
+    @Test
+    void reviewingContinuesWithoutLocks() {
+        ReviewLockStore locks = new ReviewLockStore(redis);
+
+        assertThat(locks.acquire("app", "staff-1")).isTrue();
+        assertThat(locks.holders(List.of("app"))).isEmpty();
+        assertThatCode(() -> locks.release("app", "staff-1")).doesNotThrowAnyException();
+    }
+
+
     private static RecommendationCache recommendations() {
         return new RecommendationCache(redis, JsonMapper.builder().build());
     }
+
+
 }

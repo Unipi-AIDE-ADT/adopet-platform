@@ -1,5 +1,6 @@
 package org.unipi.adopet.repository.mongodb;
 
+import org.bson.Document;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.geo.GeoResult;
@@ -8,6 +9,7 @@ import org.unipi.adopet.dto.request.StaffAnimalFilter;
 import org.unipi.adopet.model.Animal;
 import org.jspecify.annotations.Nullable;
 import java.time.Instant;
+import java.util.Optional;
 
 import org.unipi.adopet.model.embedded.MedicalRecord;
 import org.unipi.adopet.model.embedded.Stay;
@@ -31,4 +33,9 @@ public interface AnimalRepositoryCustom {
 
     /** Starts a new stay; the animal is AVAILABLE again. False if a stay is still open. */
     boolean openStay(String animalId, Stay stay, Instant now);
+
+    /** The dashboard's numbers, computed in one aggregation. Empty when the shelter has no animals. */
+    Optional<Document> dashboardFigures(String shelterId, Instant monthStart);
+
+
 }

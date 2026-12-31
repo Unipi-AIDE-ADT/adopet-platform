@@ -32,7 +32,10 @@ import java.time.Instant;
 import org.unipi.adopet.model.embedded.MedicalRecord;
 import org.unipi.adopet.model.embedded.Stay;
 import org.springframework.data.mongodb.core.query.Update;
+import java.util.Optional;
 
+import org.bson.Document;
+import org.springframework.data.mongodb.core.aggregation.Aggregation;
 
 @RequiredArgsConstructor
 public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
@@ -124,6 +127,57 @@ public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
                 .set("updatedAt", now)
                 .inc("version", 1);
         return mongo.updateFirst(noOpenStay, intake, Animal.class).getModifiedCount() == 1;
+    }
+
+    @Override
+    public Optional<Document> dashboardFigures(String shelterId, Instant monthStart) {
+
+        Aggregation pipeline = Aggregation.newAggregation(
+                Aggregation.match(Criteria.where("shelter._id").is(shelterId)),
+                Aggregation.stage("""
+            { $facet: {
+                byStatus: [
+                    { $group: { _id: "$status", count: { $sum: 1 } } }
+                ],
+                adoptionsThisMonth: [
+                    { $unwind: "$stays" },
+                    { $match: {
+                        "stays.outcomeType": "Adoption",
+                        "stays.outcomeDate": { $gte: { $date: "%s" } }
+                    } },
+                    { $count: "count" }
+                ],
+                averageStay: [
+                    { $unwind: "$stays" },
+                    { $match: { "stays.outcomeDate": { $ne: null } } },
+                    { $group: {
+                        _id: null,
+                        days: { $avg: {
+                            $divide: [
+                                { $subtract: ["$stays.outcomeDate", "$stays.intakeDate"] },
+                                86400000
+                            ]
+                        } }
+                    } }
+                ],
+                incompleteListings: [
+                    { $match: {
+                        status: "AVAILABLE",
+                        $or: [
+                            { "photos.0": { $exists: false } },
+                            { description: { $in: [null, ""] } }
+                        ]
+                    } },
+                    { $count: "count" }
+                ]
+            } }
+            """.formatted(monthStart))
+        );
+
+        return Optional.ofNullable(
+                mongo.aggregate(pipeline, "animals", Document.class)
+                        .getUniqueMappedResult()
+        );
     }
 
     /** Cached pages follow the connection string, so an old read is not kept in Redis; later pages are configurable. */

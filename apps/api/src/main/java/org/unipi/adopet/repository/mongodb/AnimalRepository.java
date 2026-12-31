@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
@@ -38,4 +39,13 @@ public interface AnimalRepository extends MongoRepository<Animal, String>, Anima
     @Update("{ '$set': { 'status': 'ADOPTED', 'updatedAt': ?2, "
             + "'stays.$.outcomeDate': ?2, 'stays.$.outcomeType': 'Adoption' }, '$inc': { 'version': 1 } }")
     long adopt(String animalId, Collection<AnimalStatus> adoptable, Instant now);
+
+    /** Available animals without a photo or a description, oldest update first. */
+    @Query(value = """
+            { 'shelter._id': ?0, 'status': 'AVAILABLE', '$or': [
+                { 'photos.0': { '$exists': false } }, { 'description': { '$in': [null, ''] } } ] }
+            """,
+            fields = "{ 'medical': 0, 'stays': 0, 'attributes': 0 }", sort = "{ 'updatedAt': 1 }")
+    List<Animal> findIncomplete(String shelterId, Limit limit);
+
 }

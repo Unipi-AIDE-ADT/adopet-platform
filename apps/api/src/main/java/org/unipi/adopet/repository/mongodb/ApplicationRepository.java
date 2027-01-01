@@ -48,4 +48,9 @@ public interface ApplicationRepository extends MongoRepository<Application, Stri
     @Update("{ '$set': { 'status': 'REJECTED', 'decidedAt': ?3, 'staffNote': ?1 }, "
             + "'$push': { 'history': { 'status': 'REJECTED', 'at': ?3, 'by': ?2 } } }")
     void rejectPending(String animalId, String note, String staffId, Instant now);
+    /** Writes the shelter's new name and city into the copy inside each of its applications. */
+    @Query("{ 'shelter._id': ?0 }")
+    @Update("{ '$set': { 'shelter.name': ?1, 'shelter.city': ?2 } }")
+    void updateShelterCopies(String shelterId, String name, String city);
+
 }

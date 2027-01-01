@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.repository.Query;
 import org.springframework.data.mongodb.repository.Update;
 import org.unipi.adopet.model.User;
 import org.unipi.adopet.model.embedded.AdopterProfile;
+import java.util.List;
 
 
 public interface UserRepository extends MongoRepository<User, String> {
@@ -28,5 +29,14 @@ public interface UserRepository extends MongoRepository<User, String> {
     @Query("{ '_id': ?0, 'role': 'ADOPTER' }")
     @Update("{ '$set': { 'adopterProfile': ?1 } }")
     void replaceProfile(String adopterId, AdopterProfile profile);
+    /** Every staff account that has a shelter, with only the fields the shelter list shows. */
+    @Query(value = "{ 'role': 'STAFF', 'shelter._id': { '$ne': null } }",
+            fields = "{ 'name': 1, 'email': 1, 'shelter': 1 }")
+    List<User> findShelterStaff();
+
+    /** Writes the shelter's new name and city into the copy inside each of its staff accounts. */
+    @Query("{ 'shelter._id': ?0, 'role': 'STAFF' }")
+    @Update("{ '$set': { 'shelter.name': ?1, 'shelter.city': ?2 } }")
+    void updateShelterCopies(String shelterId, String name, String city);
 
 }

@@ -14,6 +14,9 @@ import java.util.List;
 
 import org.unipi.adopet.model.embedded.MedicalRecord;
 import org.unipi.adopet.model.embedded.Stay;
+import java.util.Map;
+
+import org.unipi.adopet.model.Shelter;
 
 
 
@@ -40,5 +43,12 @@ public interface AnimalRepositoryCustom {
 
     /** Only the ids of a shelter's AVAILABLE animals. */
     List<String> findAvailableIds(String shelterId);
+    /** Shelter id -> number of animals that live there now. */
+    Map<String, Long> countInShelters();
+
+    /** Writes the shelter's new name, city and location into the copy inside each of its animals. */
+    void updateShelterCopies(Shelter shelter);
+
+    List<String> findIdsByShelter(String shelterId);
 
 }

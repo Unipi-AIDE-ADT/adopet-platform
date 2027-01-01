@@ -19,3 +19,12 @@ export function formatDate(date: null | string) {
     year: 'numeric',
   });
 }
+
+/** "2026-11-03T09:00:00Z" → "3 days ago" */
+export function formatAgo(date: string) {
+  const hours = Math.floor((Date.now() - new Date(date).getTime()) / 3_600_000);
+  if (hours < 1) return 'Less than an hour ago';
+  return hours < 48
+    ? `${plural(hours, 'hour')} ago`
+    : `${plural(Math.floor(hours / 24), 'day')} ago`;
+}

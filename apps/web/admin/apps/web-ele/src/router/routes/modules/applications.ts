@@ -11,6 +11,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       authority: [Role.STAFF],
       icon: 'lucide:file-check-2',
+      keepAlive: true,
       order: 20,
       title: $t('page.applications.title'),
     },

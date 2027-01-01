@@ -1,22 +1,19 @@
 package org.unipi.adopet.service;
 
-import java.util.List;
-
 import org.unipi.adopet.dto.response.ApprovalRateResponse;
 import org.unipi.adopet.dto.response.LengthOfStayResponse;
 import org.unipi.adopet.dto.response.MonthlyAdoptionsResponse;
 import org.unipi.adopet.dto.response.OutcomeCountResponse;
+import org.unipi.adopet.dto.response.ReportResponse;
 
-/** shelterId null = the whole platform. */
+/** shelterId null = the whole platform. Every report is cached for an hour. */
 public interface AnalyticsService {
 
-    List<MonthlyAdoptionsResponse> adoptionsPerMonth(String shelterId, int months);
+    ReportResponse<MonthlyAdoptionsResponse> adoptionsPerMonth(String shelterId, int months);
 
-    List<LengthOfStayResponse> lengthOfStay(String shelterId);
+    ReportResponse<LengthOfStayResponse> lengthOfStay(String shelterId);
 
-    List<OutcomeCountResponse> outcomes(String shelterId);
+    ReportResponse<OutcomeCountResponse> outcomes(String shelterId);
 
-    List<ApprovalRateResponse> approvalRates(String shelterId);
-
-
+    ReportResponse<ApprovalRateResponse> approvalRates(String shelterId);
 }

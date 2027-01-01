@@ -8,6 +8,7 @@ import org.unipi.adopet.dto.request.StaffAnimalFilter;
 import org.unipi.adopet.model.Animal;
 import org.jspecify.annotations.Nullable;
 import java.time.Instant;
+import java.util.List;
 
 import org.unipi.adopet.model.embedded.MedicalRecord;
 import org.unipi.adopet.model.embedded.Stay;
@@ -31,4 +32,7 @@ public interface AnimalRepositoryCustom {
 
     /** Starts a new stay; the animal is AVAILABLE again. False if a stay is still open. */
     boolean openStay(String animalId, Stay stay, Instant now);
+    /** Only the ids of a shelter's AVAILABLE animals. */
+    List<String> findAvailableIds(String shelterId);
+
 }

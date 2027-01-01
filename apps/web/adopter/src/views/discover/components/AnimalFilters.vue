@@ -10,6 +10,8 @@ const OTHER_TRAITS = Object.keys(TRAITS).filter((trait) => !HOME_TRAITS.includes
 const props = defineProps({
   filters: { type: Object, required: true },
   breeds: { type: Array, required: true },
+  locating: Boolean,                            // the browser is looking for the user's location
+  notice: { type: String, default: '' },        // why there is no location
 })
 const emit = defineEmits(['change', 'reset'])
 
@@ -34,8 +36,9 @@ function toggleTrait(trait) {
 }
 
 function toggleDistance(event) {
-  // The switch follows the filter, which stays off when the user does not share a location.
+  // The switch follows the filter, which turns on only once there is a location.
   event.target.checked = props.filters.distance !== null
+  if (props.locating) return
   emit('change', { distance: props.filters.distance === null ? slider.distance : null })
 }
 </script>
@@ -89,8 +92,16 @@ function toggleDistance(event) {
       <legend>Distance</legend>
       <label class="switch compact">
         Near me
-        <input type="checkbox" role="switch" :checked="filters.distance !== null" @change="toggleDistance">
+        <input
+          type="checkbox"
+          role="switch"
+          :checked="filters.distance !== null"
+          :aria-disabled="locating"
+          @change="toggleDistance"
+        >
       </label>
+      <p v-if="locating" class="hint" role="status">Finding your location. Your browser may ask for permission.</p>
+      <p v-else-if="notice" class="hint" role="status">{{ notice }}</p>
       <template v-if="filters.distance !== null">
         <span class="value">Within {{ slider.distance }} km</span>
         <input
@@ -129,5 +140,7 @@ label:hover { background: var(--paper); }
 select { width: 100%; }
 select:disabled { color: var(--muted); cursor: not-allowed; }
 .switch.compact { padding: .3rem .4rem; }
+.switch input[aria-disabled="true"] { opacity: .5; cursor: progress; }
+.hint { margin: .2rem 0 .4rem; font-size: .84rem; color: var(--muted); }
 .value { display: block; font-weight: 600; font-size: .92rem; color: var(--accent-2); }
 </style>

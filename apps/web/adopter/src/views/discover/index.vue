@@ -7,6 +7,7 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import Pagination from '@/shared/components/Pagination.vue'
 import { formatAnimalCount } from '@/shared/utils/formatters'
+import { onLocationAllowed } from '@/shared/utils/location'
 import AnimalFilters from './components/AnimalFilters.vue'
 import FilterChips from './components/FilterChips.vue'
 import ForYouRow from './components/ForYouRow.vue'
@@ -26,25 +27,65 @@ const ranked = computed(() => filters.value.sort === 'match')
 const showForYou = computed(() => Boolean(userId.value) && !Object.keys(filtersToQuery(filters.value)).length)
 const layout = ref('grid')
 const notice = ref('')
+const locating = ref(false)
+// A distance search starts after the location is known, for example when its address is opened directly.
+const waiting = computed(() => list.value.loading || (locating.value && filters.value.distance !== null))
 
 const heading = computed(() => {
   if (ranked.value) return 'Your best matches'
-  if (list.value.loading) return 'Looking for animals'
+  if (waiting.value) return 'Looking for animals'
   if (list.value.error && !list.value.items.length) return 'Animals'
   return formatAnimalCount(list.value.total) + (filters.value.distance ? ' near you' : '')
 })
 
 // ---- the address holds the filters: change the address, and the list follows ----
 
-function change(changes) {
+async function change(changes) {
   notice.value = ''
-  return router.push({ path: '/', query: filtersToQuery(withChanges(filters.value, changes)) })
+  // "Near me" turns on once there is a location, so it never turns itself off again.
+  const turnsOn = changes.distance && filters.value.distance === null
+  if (turnsOn && !list.value.place && !(await locate())) return
+  router.push({ path: '/', query: filtersToQuery(withChanges(filters.value, changes)) })
 }
 
 function reset() {
+  stopLocating()
   notice.value = ''
   router.push('/')
 }
+
+// ---- the user's location ----
+
+let locateRequest = 0    // number of the newest request; answers to older ones are ignored
+
+/** Whether there is a location. When there is none, the notice tells why. */
+async function locate() {
+  const request = ++locateRequest
+  locating.value = true
+  try {
+    await store.dispatch('animals/locate')
+    return request === locateRequest
+  } catch (error) {
+    if (request === locateRequest) notice.value = error.message
+    return false
+  } finally {
+    if (request === locateRequest) locating.value = false
+  }
+}
+
+function stopLocating() {
+  locateRequest += 1
+  locating.value = false
+}
+
+const leaving = new AbortController()
+onMounted(() => onLocationAllowed(() => {
+  notice.value = ''
+}, leaving.signal))
+onBeforeUnmount(() => {
+  leaving.abort()
+  stopLocating()
+})
 
 async function load({ force = false } = {}) {
   const wanted = filters.value
@@ -54,15 +95,13 @@ async function load({ force = false } = {}) {
     return
   }
   if (wanted.distance && !list.value.place) {
-    try {
-      await store.dispatch('animals/locate')
-    } catch (error) {
-      if (wanted !== filters.value) return
-      await change({ distance: null })
-      notice.value = error.message
+    const found = await locate()
+    if (wanted !== filters.value) return    // the filters changed while the browser was asking
+    if (!found) {
+      // Replaces the address, so the Back button does not ask for the location again.
+      router.replace({ path: '/', query: filtersToQuery({ ...wanted, distance: null }) })
       return
     }
-    if (wanted !== filters.value) return    // the filters changed while the browser was asking
   }
   store.dispatch('animals/search', { params: filtersToParams(wanted, list.value.place), force })
 }
@@ -148,9 +187,16 @@ onBeforeUnmount(() => {
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
-      <AnimalFilters :filters="filters" :breeds="list.breeds" @change="change" @reset="reset" />
+      <AnimalFilters
+        :filters="filters"
+        :breeds="list.breeds"
+        :locating="locating"
+        :notice="sheetOpen ? notice : ''"
+        @change="change"
+        @reset="reset"
+      />
       <div class="sheet-actions">
-        <BaseButton @click="closeSheet">{{ list.loading ? 'Show animals' : `Show ${formatAnimalCount(list.total)}` }}</BaseButton>
+        <BaseButton @click="closeSheet">{{ waiting ? 'Show animals' : `Show ${formatAnimalCount(list.total)}` }}</BaseButton>
       </div>
     </aside>
     <div v-if="sheetOpen" class="backdrop" @click="closeSheet"></div>
@@ -190,18 +236,18 @@ onBeforeUnmount(() => {
         <p>{{ list.error }}</p>
         <BaseButton @click="load({ force: true })">Try again</BaseButton>
       </EmptyState>
-      <EmptyState v-else-if="ranked && !list.loading && !list.items.length" title="No animal fits your home right now.">
+      <EmptyState v-else-if="ranked && !waiting && !list.items.length" title="No animal fits your home right now.">
         <p>You can still look at all animals.</p>
         <BaseButton @click="reset">Show all animals</BaseButton>
       </EmptyState>
-      <EmptyState v-else-if="!list.loading && !list.items.length" label="Nothing found" title="No animals match these filters.">
+      <EmptyState v-else-if="!waiting && !list.items.length" label="Nothing found" title="No animals match these filters.">
         <p>Try a wider age range or distance, or fewer traits.</p>
         <BaseButton @click="reset">Reset all filters</BaseButton>
       </EmptyState>
       <template v-else>
-        <AnimalGrid :animals="list.items" :loading="list.loading" :layout="layout" />
+        <AnimalGrid :animals="list.items" :loading="waiting" :layout="layout" />
         <Pagination
-          v-if="!list.loading && store.getters['animals/hasMore']"
+          v-if="!waiting && store.getters['animals/hasMore']"
           :shown="list.items.length"
           :total="list.total"
           :loading="list.loadingMore"

@@ -11,10 +11,12 @@ export default {
     ids: [],         // all saved animals; fills the hearts and the number in the header
     items: [],       // [{ animal, score }] for the Saved page
     selected: [],    // ids chosen on the Saved page to compare
+    sending: [],     // ids being saved or removed right now; their buttons wait
   }),
 
   getters: {
     isSaved: (state) => (id) => state.ids.includes(id),
+    isSending: (state) => (id) => state.sending.includes(id),
     selectionFull: (state) => state.selected.length >= MAX_COMPARE,
   },
 
@@ -39,8 +41,14 @@ export default {
     clearSelection(state) {
       state.selected = []
     },
+    sendStarted(state, id) {
+      state.sending.push(id)
+    },
+    sendEnded(state, id) {
+      state.sending = state.sending.filter((other) => other !== id)
+    },
     reset(state) {
-      Object.assign(state, { ids: [], items: [], selected: [] })
+      Object.assign(state, { ids: [], items: [], selected: [], sending: [] })
     },
   },
 
@@ -56,10 +64,16 @@ export default {
 
     /** Saves the animal, or removes it when it is saved already. */
     async toggle({ commit, getters }, id) {
+      if (getters.isSending(id)) return
       const saved = getters.isSaved(id)
-      await (saved ? Api.favorites.unsave(id) : Api.favorites.save(id))
-      changes += 1
-      commit(saved ? 'removed' : 'saved', id)
+      commit('sendStarted', id)
+      try {
+        await (saved ? Api.favorites.unsave(id) : Api.favorites.save(id))
+        changes += 1
+        commit(saved ? 'removed' : 'saved', id)
+      } finally {
+        commit('sendEnded', id)
+      }
     },
   },
 }

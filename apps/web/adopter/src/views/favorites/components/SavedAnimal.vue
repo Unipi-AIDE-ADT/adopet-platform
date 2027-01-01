@@ -28,18 +28,15 @@ function select(event) {
   store.commit('favorites/select', { id: props.animal.id, on: event.target.checked })
 }
 
-const removing = ref(false)
+const removing = computed(() => store.getters['favorites/isSending'](props.animal.id))
 const error = ref('')
 
 async function remove() {
-  removing.value = true
   error.value = ''
   try {
     await store.dispatch('favorites/toggle', props.animal.id)
   } catch (e) {
     error.value = e.message
-  } finally {
-    removing.value = false
   }
 }
 </script>

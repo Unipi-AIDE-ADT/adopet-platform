@@ -36,6 +36,10 @@ import java.util.Optional;
 
 import org.bson.Document;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.unipi.adopet.model.Shelter;
 
 @RequiredArgsConstructor
 public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
@@ -186,6 +190,30 @@ public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
                         .getUniqueMappedResult()
         );
     }
+    @Override
+    public Map<String, Long> countInShelters() {
+        return mongo.aggregate(Aggregation.newAggregation(
+                                Aggregation.match(Criteria.where("status").in(Statuses.ADOPTABLE)),
+                                Aggregation.stage("{ $group: { _id: '$shelter._id', inShelter: { $sum: 1 } } }")),
+                        "animals", Document.class).getMappedResults().stream()
+                .collect(Collectors.toMap(d -> d.getString("_id"), d -> ((Number) d.get("inShelter")).longValue()));
+    }
+
+    @Override
+    public void updateShelterCopies(Shelter shelter) {
+        mongo.updateMulti(Query.query(Criteria.where("shelter._id").is(shelter.getId())),
+                new Update().set("shelter.name", shelter.getName()).set("shelter.city", shelter.getAddress().getCity())
+                        .set("shelter.location", shelter.getLocation()).inc("version", 1),
+                Animal.class);
+    }
+
+    @Override
+    public List<String> findIdsByShelter(String shelterId) {
+        Query ids = Query.query(Criteria.where("shelter._id").is(shelterId));
+        ids.fields().include("_id");
+        return mongo.find(ids, Animal.class).stream().map(Animal::getId).toList();
+    }
+
 
     /** Cached pages follow the connection string, so an old read is not kept in Redis; later pages are configurable. */
     private void useListPreference(Query query, Pageable pageable) {

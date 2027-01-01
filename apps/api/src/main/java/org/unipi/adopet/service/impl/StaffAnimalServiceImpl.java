@@ -44,6 +44,15 @@ import org.unipi.adopet.dto.request.StayRequest;
 import org.unipi.adopet.model.embedded.MedicalRecord;
 import org.unipi.adopet.model.enums.ApplicationStatus;
 import org.unipi.adopet.service.exception.ConflictException;
+import java.time.Duration;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import lombok.extern.slf4j.Slf4j;
+import org.unipi.adopet.dto.response.OverlookedAnimalResponse;
+import org.unipi.adopet.dto.response.RecommendationResponse;
+import org.unipi.adopet.repository.neo4j.AnimalNodeRepository;
 
 
 @Slf4j
@@ -62,6 +71,7 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
     private final SearchCache searchCache;
     private final DashboardCache dashboardCache;
     private final ApplicationRepository applicationRepository;
+    private final AnimalNodeRepository animalNodeRepository;
 
     @Override
     public PageResponse<AnimalSummaryResponse> list(AuthenticatedUser staff, StaffAnimalFilter filter, Pageable pageable) {
@@ -206,6 +216,38 @@ public class StaffAnimalServiceImpl implements StaffAnimalService {
         evictAnimal(animalId, staff.shelterId());
         return get(staff, animalId);
     }
+    @Override
+    public List<OverlookedAnimalResponse> overlooked(AuthenticatedUser staff, int limit) {
+        List<String> ids = animalRepository.findAvailableIds(staff.shelterId());
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+
+        List<RecommendationResponse> ranked;
+        try {
+            ranked = animalNodeRepository.overlooked(ids, limit);
+        } catch (RuntimeException e) {
+            log.warn("Neo4j unavailable for overlooked animals: {}", e.getMessage());
+            return List.of();
+        }
+
+        Map<String, Animal> byId = animalRepository.findAllById(ranked.stream().map(RecommendationResponse::animalId).toList())
+                .stream().collect(Collectors.toMap(Animal::getId, Function.identity()));
+        Instant now = Instant.now();
+        return ranked.stream()
+                .filter(r -> byId.containsKey(r.animalId()))
+                .map(r -> {
+                    Animal animal = byId.get(r.animalId());
+                    Long days = animal.getStays().stream()
+                            .filter(s -> s.getOutcomeDate() == null && s.getIntakeDate() != null)
+                            .findFirst()
+                            .map(s -> Duration.between(s.getIntakeDate(), now).toDays())
+                            .orElse(null);
+                    return new OverlookedAnimalResponse(animalMapper.toSummary(animal), r.score(), days);
+                })
+                .toList();
+    }
+
 
     private void evictAnimal(String animalId, String shelterId) {
         AfterCommit.run(() -> {

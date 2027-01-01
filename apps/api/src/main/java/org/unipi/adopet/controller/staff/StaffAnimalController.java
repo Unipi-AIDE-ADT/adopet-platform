@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.unipi.adopet.dto.request.AnimalRequest;
 import org.unipi.adopet.dto.request.StaffAnimalFilter;
+import org.unipi.adopet.dto.response.OverlookedAnimalResponse;
 import org.unipi.adopet.dto.response.StaffAnimalResponse;
 import org.unipi.adopet.dto.response.AnimalSummaryResponse;
 import org.unipi.adopet.dto.response.PageResponse;
@@ -32,6 +33,8 @@ import org.unipi.adopet.util.ApiPaths;
 import org.unipi.adopet.dto.request.MedicalRecordRequest;
 import org.unipi.adopet.dto.request.StayOutcomeRequest;
 import org.unipi.adopet.dto.request.StayRequest;
+
+import java.util.List;
 
 @RestController
 @RequestMapping(ApiPaths.STAFF + "/animals")
@@ -92,6 +95,11 @@ public class StaffAnimalController {
     public StaffAnimalResponse newIntake(@CurrentUser AuthenticatedUser staff, @PathVariable String id,
                                          @Valid @RequestBody StayRequest request) {
         return staffAnimalService.newIntake(staff, id, request);
+    }
+    @GetMapping("/overlooked")
+    public List<OverlookedAnimalResponse> overlooked(@CurrentUser AuthenticatedUser staff,
+                                                     @RequestParam(defaultValue = "10") int limit) {
+        return staffAnimalService.overlooked(staff, Math.clamp(limit, 1, 50));
     }
 
 }

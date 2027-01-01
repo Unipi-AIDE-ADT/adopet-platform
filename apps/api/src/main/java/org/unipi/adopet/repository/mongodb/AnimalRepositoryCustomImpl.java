@@ -128,6 +128,13 @@ public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
                 .inc("version", 1);
         return mongo.updateFirst(noOpenStay, intake, Animal.class).getModifiedCount() == 1;
     }
+    @Override
+    public List<String> findAvailableIds(String shelterId) {
+        Query available = Query.query(Criteria.where("shelter._id").is(shelterId).and("status").is(AnimalStatus.AVAILABLE));
+        available.fields().include("_id");
+        return mongo.find(available, Animal.class).stream().map(Animal::getId).toList();
+    }
+
 
     @Override
     public Optional<Document> dashboardFigures(String shelterId, Instant monthStart) {

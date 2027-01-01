@@ -11,6 +11,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       authority: [Role.STAFF],
       icon: 'lucide:layout-dashboard',
+      keepAlive: true,
       order: -1,
       title: $t('page.dashboard.title'),
     },

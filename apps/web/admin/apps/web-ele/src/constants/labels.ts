@@ -81,3 +81,18 @@ export const MEDICAL_TYPES = [
   'Dental',
   'Microchip',
 ];
+
+export const HOUSING: Record<string, string> = {
+  APARTMENT: 'Apartment',
+  HOUSE: 'House',
+};
+
+export const APPLICATION_STATUS: Record<
+  string,
+  { label: string; type: TagType }
+> = {
+  PENDING: { label: 'Waiting for review', type: 'warning' },
+  APPROVED: { label: 'Approved', type: 'success' },
+  REJECTED: { label: 'Rejected', type: 'danger' },
+  WITHDRAWN: { label: 'Withdrawn', type: 'info' },
+};

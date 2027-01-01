@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.unipi.adopet.dto.response.LengthOfStayResponse;
 import org.unipi.adopet.dto.response.MonthlyAdoptionsResponse;
 import org.unipi.adopet.security.AuthenticatedUser;
 import org.unipi.adopet.security.CurrentUser;
@@ -26,4 +27,10 @@ public class StaffAnalyticsController {
                                                             @RequestParam(defaultValue = "12") int months) {
         return analyticsService.adoptionsPerMonth(staff.shelterId(), Math.clamp(months, 1, 36));
     }
+
+    @GetMapping("/length-of-stay")
+    public List<LengthOfStayResponse> lengthOfStay(@CurrentUser AuthenticatedUser staff) {
+        return analyticsService.lengthOfStay(staff.shelterId());
+    }
+
 }

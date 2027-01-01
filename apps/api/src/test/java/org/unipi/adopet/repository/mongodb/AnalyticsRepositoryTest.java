@@ -1,6 +1,7 @@
 package org.unipi.adopet.repository.mongodb;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.unipi.adopet.TestAnimals.animal;
 
 import java.time.Instant;
@@ -18,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.unipi.adopet.dto.response.LengthOfStayResponse;
 import org.unipi.adopet.dto.response.MonthlyAdoptionsResponse;
 import org.unipi.adopet.model.Animal;
 import org.unipi.adopet.model.embedded.Stay;
@@ -67,6 +69,15 @@ class AnalyticsRepositoryTest {
         assertThat(analyticsRepository.adoptionsPerMonth(SHELTER, day(2025, 4, 1))).hasSize(2);
     }
 
+    @Test
+    void lengthOfStayAveragesFinishedStays() {
+        List<LengthOfStayResponse> rows = analyticsRepository.lengthOfStay(SHELTER);
+
+        // DOG: 10 days (Feb 28 -> Mar 10) and 32 days (Mar 1 -> Apr 2) = 21.0
+        // CAT: 13 days (Mar 20 -> Apr 2) and 10 days (Jan 1 -> Jan 11) = 11.5; the open stay is ignored
+        assertThat(rows).extracting(LengthOfStayResponse::species, LengthOfStayResponse::averageDays, LengthOfStayResponse::stays)
+                .containsExactly(tuple(Species.DOG, 21.0, 2L), tuple(Species.CAT, 11.5, 2L));
+    }
     static Animal withStays(String id, Species species, AnimalStatus status, Stay... stays) {
         Animal animal = animal(id, species, status, Set.of(), LocalDate.of(2022, 1, 1));
         animal.setStays(new ArrayList<>(List.of(stays)));

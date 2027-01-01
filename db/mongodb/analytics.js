@@ -15,3 +15,16 @@ printjson(db.animals.aggregate([
     { $sort: { "_id.month": 1, "_id.species": 1 } },
     { $project: { _id: 0, month: "$_id.month", species: "$_id.species", adoptions: 1 } }
 ]).toArray());
+
+
+// AL-94 - average length of stay by species and size (finished stays)
+printjson(db.animals.aggregate([
+    { $match: { "shelter._id": shelterId } },
+    { $unwind: "$stays" },
+    { $match: { "stays.outcomeDate": { $ne: null } } },
+    { $set: { days: { $divide: [{ $subtract: ["$stays.outcomeDate", "$stays.intakeDate"] }, 86400000] } } },
+    { $group: { _id: { species: "$species", size: "$size" }, averageDays: { $avg: "$days" }, stays: { $sum: 1 } } },
+    { $sort: { averageDays: -1 } },
+    { $project: { _id: 0, species: "$_id.species", size: "$_id.size",
+                  averageDays: { $round: ["$averageDays", 1] }, stays: 1 } }
+  ]).toArray());

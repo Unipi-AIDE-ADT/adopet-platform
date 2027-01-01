@@ -127,7 +127,7 @@ async function next() {
           <ApplicationHomeCheckStep v-if="step === 1" v-model:profile="profile" :animal="animal" />
           <ApplicationExperienceStep v-else-if="step === 2" v-model:profile="profile" :animal="animal" />
           <ApplicationMeetGreetStep v-else-if="step === 3" v-model:visit="visit" :animal="animal" />
-          <ApplicationReviewStep v-else :animal="animal" :profile="profile" :visit="visit" @edit="go" />
+          <ApplicationReviewStep v-else :animal="animal" :profile="profile" :visit="visit" :sending="sending" @edit="go" />
           <template #leave><RouterLink :to="`/animals/${id}`">Cancel</RouterLink></template>
         </StepWizard>
         <ApplicationAnimal :animal="animal" />

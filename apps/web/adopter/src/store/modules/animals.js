@@ -1,5 +1,5 @@
 import Api from '@/api'
-import { currentPlace } from '@/shared/utils/location'
+import { currentPlace, rememberedPlace } from '@/shared/utils/location'
 
 const PAGE_SIZE = 24               // fills rows of 2, 3 and 4 cards
 const REUSE_MS = 2 * 60 * 1000     // going back to the list within this time shows it as it was
@@ -27,7 +27,7 @@ export default {
     loadingMore: false,   // the next page of the same list
     error: '',
     errorStatus: 0,       // 409: the home profile is not complete
-    place: null,          // { lat, lng } of the user, once shared
+    place: rememberedPlace(),    // { lat, lng } of the user, or null until shared
     breeds: [],           // [{ name, species }]
   }),
 

@@ -6,6 +6,7 @@ const props = defineProps({
   animal: { type: Object, required: true },
   profile: { type: Object, required: true },
   visit: { type: Object, required: true },
+  sending: Boolean,
 })
 defineEmits(['edit'])
 
@@ -52,7 +53,7 @@ const sections = computed(() => {
   <section v-for="section in sections" :key="section.step">
     <header>
       <h2>{{ section.title }}</h2>
-      <button type="button" class="texty" :aria-label="`Edit ${section.title}`" @click="$emit('edit', section.step)">Edit</button>
+      <button type="button" class="texty" :aria-label="`Edit ${section.title}`" :disabled="sending" @click="$emit('edit', section.step)">Edit</button>
     </header>
     <dl class="kv">
       <template v-for="[label, text] in section.rows" :key="label">

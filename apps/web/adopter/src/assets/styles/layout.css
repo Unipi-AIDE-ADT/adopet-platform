@@ -21,6 +21,7 @@
 .nav { grid-column: -2 / -1; display: flex; align-items: center; justify-content: flex-end; gap: .25rem; }
 .nav a, .texty { color: var(--ink); text-decoration: none; background: none; border: 0; padding: .45rem .7rem; border-radius: 999px; display: inline-flex; align-items: center; gap: .45rem; font-weight: 500; font-size: .94rem; white-space: nowrap; }
 .nav a:hover, .texty:hover { background: var(--paper-2); color: var(--ink); }
+.texty:disabled { opacity: .5; cursor: not-allowed; }
 .nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-2); }
 .badge { min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: 999px; background: var(--accent); color: #fff; display: inline-grid; place-items: center; font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: center 40%; background: var(--photo); aspect-ratio: 1; }

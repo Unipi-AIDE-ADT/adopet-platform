@@ -15,9 +15,11 @@ const signInLink = computed(() => ({
   query: route.path === '/' ? {} : { redirect: route.fullPath },
 }))
 
+const signingOut = ref(false)
 const signOutError = ref('')
 
 async function signOut() {
+  signingOut.value = true
   signOutError.value = ''
   try {
     await store.dispatch('auth/signOut')
@@ -25,6 +27,7 @@ async function signOut() {
     window.location.assign('/')
   } catch (error) {
     signOutError.value = error.message
+    signingOut.value = false
   }
 }
 </script>
@@ -48,7 +51,7 @@ async function signOut() {
         <RouterLink to="/saved">Saved <span v-if="savedCount" class="badge">{{ savedCount }}</span></RouterLink>
         <RouterLink to="/applications">Applications</RouterLink>
         <RouterLink to="/profile" :aria-label="`${firstName}, your profile`"><span class="name">{{ firstName }}</span></RouterLink>
-        <button type="button" class="texty" @click="signOut">Sign out</button>
+        <button type="button" class="texty" :disabled="signingOut" @click="signOut">Sign out</button>
       </template>
     </nav>
   </header>

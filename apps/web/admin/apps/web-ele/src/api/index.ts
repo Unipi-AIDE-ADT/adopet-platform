@@ -1,3 +1,4 @@
+export * from './analytics';
 export * from './animal';
 export * from './application';
 export * from './core';

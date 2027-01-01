@@ -23,10 +23,23 @@ export namespace ShelterApi {
     name: string;
     speciesAccepted: Species[];
   }
+
+  /** A row of the super admin's list. occupancy: 0.48 means that 48% of the places are taken. */
+  export interface AdminShelter {
+    inShelter: number;
+    occupancy: number;
+    shelter: Shelter;
+    staff: { email: string; id: string; name: string }[];
+  }
 }
 
 export function getShelterApi(id: string) {
   return requestClient.get<ShelterApi.Shelter>(
     `/shelters/${encodeURIComponent(id)}`,
   );
+}
+
+/** All shelters, for super admins. */
+export function getAdminSheltersApi() {
+  return requestClient.get<ShelterApi.AdminShelter[]>('/admin/shelters');
 }

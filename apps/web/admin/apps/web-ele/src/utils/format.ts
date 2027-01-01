@@ -28,3 +28,17 @@ export function formatAgo(date: string) {
     ? `${plural(hours, 'hour')} ago`
     : `${plural(Math.floor(hours / 24), 'day')} ago`;
 }
+
+/** "2026-11" → "Nov 2026" */
+export function formatMonth(month: string) {
+  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', {
+    month: 'short',
+    timeZone: 'UTC',
+    year: 'numeric',
+  });
+}
+
+/** 1204 → "1,204" */
+export function formatNumber(value: number) {
+  return value.toLocaleString('en-GB');
+}

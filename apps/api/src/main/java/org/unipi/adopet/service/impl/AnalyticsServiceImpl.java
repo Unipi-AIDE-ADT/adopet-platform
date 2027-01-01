@@ -7,6 +7,7 @@ import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.unipi.adopet.dto.response.LengthOfStayResponse;
 import org.unipi.adopet.dto.response.MonthlyAdoptionsResponse;
 import org.unipi.adopet.repository.mongodb.AnalyticsRepository;
 import org.unipi.adopet.service.AnalyticsService;
@@ -21,6 +22,12 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     public List<MonthlyAdoptionsResponse> adoptionsPerMonth(String shelterId, int months) {
         return analyticsRepository.adoptionsPerMonth(shelterId, monthsAgo(months));
     }
+
+    @Override
+    public List<LengthOfStayResponse> lengthOfStay(String shelterId) {
+        return analyticsRepository.lengthOfStay(shelterId);
+    }
+
 
     /** The first day of the month, (months - 1) months ago: 12 = this month and the 11 before it. */
     static Instant monthsAgo(int months) {

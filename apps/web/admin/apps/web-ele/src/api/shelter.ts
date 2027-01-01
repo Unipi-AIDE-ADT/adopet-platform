@@ -31,6 +31,16 @@ export namespace ShelterApi {
     shelter: Shelter;
     staff: { email: string; id: string; name: string }[];
   }
+
+  export interface Input {
+    address: NonNullable<Shelter['address']>;
+    capacity: number;
+    contact: NonNullable<Shelter['contact']>;
+    latitude: number;
+    longitude: number;
+    name: string;
+    speciesAccepted: Species[];
+  }
 }
 
 export function getShelterApi(id: string) {
@@ -42,4 +52,15 @@ export function getShelterApi(id: string) {
 /** All shelters, for super admins. */
 export function getAdminSheltersApi() {
   return requestClient.get<ShelterApi.AdminShelter[]>('/admin/shelters');
+}
+
+export function createShelterApi(input: ShelterApi.Input) {
+  return requestClient.post<ShelterApi.Shelter>('/admin/shelters', input);
+}
+
+export function updateShelterApi(id: string, input: ShelterApi.Input) {
+  return requestClient.put<ShelterApi.Shelter>(
+    `/admin/shelters/${encodeURIComponent(id)}`,
+    input,
+  );
 }

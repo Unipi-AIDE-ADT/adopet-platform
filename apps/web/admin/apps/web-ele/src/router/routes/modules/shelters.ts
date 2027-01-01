@@ -11,6 +11,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       authority: [Role.ADMIN],
       icon: 'lucide:building-2',
+      keepAlive: true,
       order: 50,
       title: $t('page.shelters.title'),
     },

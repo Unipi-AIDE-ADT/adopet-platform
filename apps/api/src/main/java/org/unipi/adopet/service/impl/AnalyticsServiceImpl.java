@@ -7,8 +7,10 @@ import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.unipi.adopet.dto.response.ApprovalRateResponse;
 import org.unipi.adopet.dto.response.LengthOfStayResponse;
 import org.unipi.adopet.dto.response.MonthlyAdoptionsResponse;
+import org.unipi.adopet.dto.response.OutcomeCountResponse;
 import org.unipi.adopet.repository.mongodb.AnalyticsRepository;
 import org.unipi.adopet.service.AnalyticsService;
 
@@ -26,6 +28,16 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     @Override
     public List<LengthOfStayResponse> lengthOfStay(String shelterId) {
         return analyticsRepository.lengthOfStay(shelterId);
+    }
+
+    @Override
+    public List<OutcomeCountResponse> outcomes(String shelterId) {
+        return analyticsRepository.outcomes(shelterId);
+    }
+
+    @Override
+    public List<ApprovalRateResponse> approvalRates(String shelterId) {
+        return analyticsRepository.approvalRates(shelterId);
     }
 
 

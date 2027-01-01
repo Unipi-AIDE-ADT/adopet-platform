@@ -7,8 +7,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.unipi.adopet.dto.response.ApprovalRateResponse;
 import org.unipi.adopet.dto.response.LengthOfStayResponse;
 import org.unipi.adopet.dto.response.MonthlyAdoptionsResponse;
+import org.unipi.adopet.dto.response.OutcomeCountResponse;
 import org.unipi.adopet.security.AuthenticatedUser;
 import org.unipi.adopet.security.CurrentUser;
 import org.unipi.adopet.service.AnalyticsService;
@@ -32,5 +34,16 @@ public class StaffAnalyticsController {
     public List<LengthOfStayResponse> lengthOfStay(@CurrentUser AuthenticatedUser staff) {
         return analyticsService.lengthOfStay(staff.shelterId());
     }
+
+    @GetMapping("/outcomes")
+    public List<OutcomeCountResponse> outcomes(@CurrentUser AuthenticatedUser staff) {
+        return analyticsService.outcomes(staff.shelterId());
+    }
+
+    @GetMapping("/approval-rate")
+    public List<ApprovalRateResponse> approvalRate(@CurrentUser AuthenticatedUser staff) {
+        return analyticsService.approvalRates(staff.shelterId());
+    }
+
 
 }

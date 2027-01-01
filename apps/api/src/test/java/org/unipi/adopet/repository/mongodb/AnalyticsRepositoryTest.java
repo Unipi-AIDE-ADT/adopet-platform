@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import org.bson.types.ObjectId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,11 +20,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.unipi.adopet.dto.response.ApprovalRateResponse;
 import org.unipi.adopet.dto.response.LengthOfStayResponse;
 import org.unipi.adopet.dto.response.MonthlyAdoptionsResponse;
+import org.unipi.adopet.dto.response.OutcomeCountResponse;
 import org.unipi.adopet.model.Animal;
+import org.unipi.adopet.model.Application;
+import org.unipi.adopet.model.embedded.AdopterSnapshot;
+import org.unipi.adopet.model.embedded.AnimalSnapshot;
+import org.unipi.adopet.model.embedded.ShelterSummary;
 import org.unipi.adopet.model.embedded.Stay;
 import org.unipi.adopet.model.enums.AnimalStatus;
+import org.unipi.adopet.model.enums.ApplicationStatus;
 import org.unipi.adopet.model.enums.Species;
 
 @SpringBootTest
@@ -78,6 +86,38 @@ class AnalyticsRepositoryTest {
         assertThat(rows).extracting(LengthOfStayResponse::species, LengthOfStayResponse::averageDays, LengthOfStayResponse::stays)
                 .containsExactly(tuple(Species.DOG, 21.0, 2L), tuple(Species.CAT, 11.5, 2L));
     }
+
+    @Test
+    void outcomesCountEachType() {
+        assertThat(analyticsRepository.outcomes(SHELTER)).containsExactly(
+                new OutcomeCountResponse("Adoption", 3), new OutcomeCountResponse("Transfer", 1));
+    }
+
+    @Test
+    void approvalRateCountsDecidedApplicationsOnly() {
+        mongo.insert(List.of(
+                        decided(ApplicationStatus.APPROVED, 24), decided(ApplicationStatus.REJECTED, 48),
+                        decided(ApplicationStatus.REJECTED, 72), decided(ApplicationStatus.WITHDRAWN, 1)),
+                Application.class);
+        try {
+            assertThat(analyticsRepository.approvalRates(SHELTER)).containsExactly(
+                    new ApprovalRateResponse(SHELTER, "Test shelter", 3, 1, 0.333, 48.0));
+        } finally {
+            mongo.remove(Query.query(Criteria.where("shelter._id").is(SHELTER)), Application.class);
+        }
+    }
+
+    static Application decided(ApplicationStatus status, int hours) {
+        return Application.builder()
+                .status(status)
+                .createdAt(MARCH)
+                .decidedAt(MARCH.plusSeconds(hours * 3600L))
+                .shelter(ShelterSummary.builder().id(SHELTER).name("Test shelter").city("Pisa").build())
+                .adopter(AdopterSnapshot.builder().id(new ObjectId().toHexString()).name("Test adopter").build())
+                .animal(AnimalSnapshot.builder().id("TEST-AN1").species(Species.DOG).breed("Test Breed").build())
+                .build();
+    }
+
     static Animal withStays(String id, Species species, AnimalStatus status, Stay... stays) {
         Animal animal = animal(id, species, status, Set.of(), LocalDate.of(2022, 1, 1));
         animal.setStays(new ArrayList<>(List.of(stays)));

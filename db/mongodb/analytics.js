@@ -28,3 +28,29 @@ printjson(db.animals.aggregate([
     { $project: { _id: 0, species: "$_id.species", size: "$_id.size",
                   averageDays: { $round: ["$averageDays", 1] }, stays: 1 } }
   ]).toArray());
+
+  // AL-95 - outcomes by type
+printjson(db.animals.aggregate([
+    { $match: { "shelter._id": shelterId } },
+    { $unwind: "$stays" },
+    { $match: { "stays.outcomeType": { $ne: null } } },
+    { $group: { _id: "$stays.outcomeType", count: { $sum: 1 } } },
+    { $sort: { count: -1 } },
+    { $project: { _id: 0, outcome: "$_id", count: 1 } }
+  ]).toArray());
+  
+  // AL-95 - approval rate per shelter (remove the shelter condition to compare all shelters)
+  printjson(db.applications.aggregate([
+    { $match: { "shelter._id": shelterId, status: { $in: ["APPROVED", "REJECTED"] } } },
+    { $group: {
+        _id: "$shelter._id",
+        shelterName: { $first: "$shelter.name" },
+        decided: { $sum: 1 },
+        approved: { $sum: { $cond: [{ $eq: ["$status", "APPROVED"] }, 1, 0] } },
+        averageHoursToDecision: { $avg: { $divide: [{ $subtract: ["$decidedAt", "$createdAt"] }, 3600000] } } } },
+    { $project: { _id: 0, shelterId: "$_id", shelterName: 1, decided: 1, approved: 1,
+                  approvalRate: { $round: [{ $divide: ["$approved", "$decided"] }, 3] },
+                  averageHoursToDecision: { $round: ["$averageHoursToDecision", 1] } } },
+    { $sort: { approvalRate: -1 } }
+  ]).toArray());
+  

@@ -8,8 +8,11 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.stereotype.Repository;
+import org.unipi.adopet.dto.response.ApprovalRateResponse;
 import org.unipi.adopet.dto.response.LengthOfStayResponse;
 import org.unipi.adopet.dto.response.MonthlyAdoptionsResponse;
+import org.unipi.adopet.dto.response.OutcomeCountResponse;
+import org.unipi.adopet.model.enums.ApplicationStatus;
 
 /** The analytics pipelines. shelterId null = the whole platform. */
 @Repository
@@ -55,6 +58,38 @@ public class AnalyticsRepository {
                                       averageDays: { $round: ["$averageDays", 1] }, stays: 1 } }
                         """));
         return mongo.aggregate(pipeline, "animals", LengthOfStayResponse.class).getMappedResults();
+    }
+
+    public List<OutcomeCountResponse> outcomes(String shelterId) {
+        Aggregation pipeline = Aggregation.newAggregation(
+                Aggregation.match(shelter(shelterId)),
+                Aggregation.unwind("stays"),
+                Aggregation.match(Criteria.where("stays.outcomeType").ne(null)),
+                Aggregation.stage("{ $group: { _id: '$stays.outcomeType', count: { $sum: 1 } } }"),
+                Aggregation.stage("{ $sort: { count: -1 } }"),
+                Aggregation.stage("{ $project: { _id: 0, outcome: '$_id', count: 1 } }"));
+        return mongo.aggregate(pipeline, "animals", OutcomeCountResponse.class).getMappedResults();
+    }
+
+    public List<ApprovalRateResponse> approvalRates(String shelterId) {
+        Aggregation pipeline = Aggregation.newAggregation(
+                Aggregation.match(shelter(shelterId).and("status").in(ApplicationStatus.APPROVED, ApplicationStatus.REJECTED)),
+                Aggregation.stage("""
+                        { $group: {
+                            _id: "$shelter._id",
+                            shelterName: { $first: "$shelter.name" },
+                            decided: { $sum: 1 },
+                            approved: { $sum: { $cond: [{ $eq: ["$status", "APPROVED"] }, 1, 0] } },
+                            averageHoursToDecision: { $avg: {
+                                $divide: [{ $subtract: ["$decidedAt", "$createdAt"] }, 3600000] } } } }
+                        """),
+                Aggregation.stage("""
+                        { $project: { _id: 0, shelterId: "$_id", shelterName: 1, decided: 1, approved: 1,
+                                      approvalRate: { $round: [{ $divide: ["$approved", "$decided"] }, 3] },
+                                      averageHoursToDecision: { $round: ["$averageHoursToDecision", 1] } } }
+                        """),
+                Aggregation.stage("{ $sort: { approvalRate: -1 } }"));
+        return mongo.aggregate(pipeline, "applications", ApprovalRateResponse.class).getMappedResults();
     }
 
 

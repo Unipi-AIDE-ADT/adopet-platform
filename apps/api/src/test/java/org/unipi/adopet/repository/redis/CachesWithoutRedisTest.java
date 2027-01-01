@@ -37,7 +37,7 @@ class CachesWithoutRedisTest {
         assertThat(new AnimalCache(redis).find("A1")).isEmpty();
         assertThat(new SearchCache(redis).find("hash")).isEmpty();
         assertThat(new DashboardCache(redis).find("S1")).isEmpty();
-        assertThat(recommendations().find("u1", "for-you")).isEmpty();
+        assertThat(recommendations().find("u1", "for-you", RecommendationResponse.class)).isEmpty();
     }
 
     @Test

@@ -35,40 +35,40 @@ public class RecommendationServiceImpl implements RecommendationService {
 
     @Override
     public List<RecommendedAnimalResponse> forYou(String userId) {
-        return cachedList(userId, "for-you", () -> animalNodeRepository.forYou(userId, LIMIT));
+        return toCards(cachedRows(userId, "for-you", RecommendationResponse.class,
+                () -> animalNodeRepository.forYou(userId, LIMIT)));
     }
 
     @Override
     public List<RecommendedAnimalResponse> alsoLiked(String userId) {
-        return cachedList(userId, "also-liked", () -> animalNodeRepository.alsoLiked(userId, LIMIT));
+        return toCards(cachedRows(userId, "also-liked", RecommendationResponse.class,
+                () -> animalNodeRepository.alsoLiked(userId, LIMIT)));
     }
 
     @Override
     public List<TasteResponse> adoptersLikeYou(String userId) {
+        return cachedRows(userId, "adopters-like-you", TasteResponse.class,
+                () -> animalNodeRepository.adoptersLikeYouAdopted(userId, 10));
+    }
+
+    /** The rows from Redis, or from Neo4j when they are not cached. Empty when Neo4j is down. */
+    private <T> List<T> cachedRows(String userId, String list, Class<T> type, Supplier<List<T>> query) {
+        Optional<List<T>> cached = recommendationCache.find(userId, list, type);
+        if (cached.isPresent()) {
+            return cached.get();
+        }
         try {
-            return animalNodeRepository.adoptersLikeYouAdopted(userId, 10);
+            List<T> rows = query.get();
+            recommendationCache.save(userId, list, rows);
+            return rows;
         } catch (RuntimeException e) {
-            log.warn("Neo4j unavailable for adopters-like-you: {}", e.getMessage());
+            log.warn("Neo4j unavailable for {} recommendations: {}", list, e.getMessage());
             return List.of();
         }
     }
 
-    private List<RecommendedAnimalResponse> cachedList(String userId, String list,
-                                                       Supplier<List<RecommendationResponse>> query) {
-        Optional<List<RecommendationResponse>> cached = recommendationCache.find(userId, list);
-        List<RecommendationResponse> rows;
-        if (cached.isPresent()) {
-            rows = cached.get();
-        } else {
-            try {
-                rows = query.get();
-            } catch (RuntimeException e) {
-                log.warn("Neo4j unavailable for {} recommendations: {}", list, e.getMessage());
-                return List.of();
-            }
-            recommendationCache.save(userId, list, rows);
-        }
-
+    /** Turns the rows into animal cards, which are always read fresh from MongoDB. */
+    private List<RecommendedAnimalResponse> toCards(List<RecommendationResponse> rows) {
         List<String> ids = rows.stream().map(RecommendationResponse::animalId).toList();
         Map<String, Animal> byId = animalRepository.findAllById(ids).stream()
                 .filter(a -> Statuses.ADOPTABLE.contains(a.getStatus()))

@@ -5,8 +5,8 @@ One Compose file for any number of VMs. Each VM runs the services named in its `
 | Profile | Service | Port |
 |---|---|---|
 | `mongo` | MongoDB (primary, secondary1, secondary2) | 27017 |
-| `redis` | Redis (primary on `REDIS_PRIMARY_HOST`, replica elsewhere) | 6379 |
-| `sentinel` | Redis Sentinel | 26379 |
+| `redis` | Redis (one primary, replicas elsewhere; the first primary is `REDIS_PRIMARY_HOST`) | 6379 |
+| `sentinel` | Redis Sentinel (on three VMs, promotes a replica when the primary fails) | 26379 |
 | `neo4j` | Neo4j | 7687 |
 | `minio` | MinIO | 9000 |
 | `api` | Adopet API | 8080 |

@@ -1,0 +1,9 @@
+bcrypt>=5.0,<6
+Faker>=40,<41
+minio>=7.2,<8
+pandas>=3.0,<4
+pillow>=12,<14
+pytest>=9,<10
+python-dotenv>=1.2,<2
+requests>=2.32,<3
+tzdata

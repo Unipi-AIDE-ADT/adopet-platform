@@ -48,7 +48,8 @@ public class MatchListStore {
         return Boolean.TRUE.equals(redis.hasKey(RedisKeys.match(userId)));
     }
 
+    /** Runs after a commit, so it must not fail: the change is already saved. */
     public void evict(String userId) {
-        redis.delete(RedisKeys.match(userId));
+        SafeCache.write(() -> redis.delete(RedisKeys.match(userId)));
     }
 }

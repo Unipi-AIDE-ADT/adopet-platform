@@ -51,6 +51,7 @@ class CachesWithoutRedisTest {
             new DashboardCache(redis).evict("S1");
             recommendations().save("u1", "for-you", List.of(new RecommendationResponse("A1", 3, List.of("reason"))));
             recommendations().evictAll("u1");
+            new MatchListStore(redis).evict("u1");
         }).doesNotThrowAnyException();
     }
 

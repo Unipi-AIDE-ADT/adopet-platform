@@ -21,6 +21,7 @@ import org.unipi.adopet.security.JwtService;
 import org.unipi.adopet.security.SignInResult;
 import org.unipi.adopet.service.AuthService;
 import org.unipi.adopet.service.exception.ConflictException;
+import org.unipi.adopet.service.exception.TooManyAttemptsException;
 import org.unipi.adopet.service.exception.UnauthorizedException;
 import org.unipi.adopet.sync.GraphOutboxWriter;
 import org.unipi.adopet.util.AfterCommit;
@@ -35,8 +36,7 @@ public class AuthServiceImpl implements AuthService {
     private final GraphOutboxWriter graphOutboxWriter;
     private final RefreshTokenStore refreshTokenStore;
     private final JwtService jwtService;
-//    private final LoginAttemptStore loginAttemptStore;
-
+    private final LoginAttemptStore loginAttemptStore;
 
     @Override
     @Transactional
@@ -61,16 +61,18 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public SignInResult login(String rawEmail, String password, Set<Role> allowedRoles) {
         String email = rawEmail.trim().toLowerCase();
-//        if (loginAttemptStore.isBlocked(email)) {
-//            throw new TooManyAttemptsException("Too many failed sign-ins. Try again in 15 minutes.");
-//        }
+        if (loginAttemptStore.isBlocked(email)) {
+            throw new TooManyAttemptsException("Too many failed sign-ins. Try again in 15 minutes.");
+        }
         User user = userRepository.findByEmail(email).orElse(null);
         if (user == null
                 || !passwordEncoder.matches(password, user.getPasswordHash())
                 || !allowedRoles.contains(user.getRole())) {
             log.warn("Sign-in refused: {}", user == null ? "unknown email" : "user " + user.getId());
+            loginAttemptStore.recordFailure(email);
             throw new UnauthorizedException("Wrong email or password");
         }
+        loginAttemptStore.reset(email);
         SignInResult result = signIn(user, refreshTokenStore.create(user.getId()));
         log.info("Signed in: user {} ({})", user.getId(), user.getRole());
         return result;

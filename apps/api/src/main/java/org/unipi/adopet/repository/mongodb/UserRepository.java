@@ -10,7 +10,8 @@ import org.unipi.adopet.model.embedded.AdopterProfile;
 import java.util.List;
 
 
-public interface UserRepository extends MongoRepository<User, String> {
+public interface UserRepository extends MongoRepository<User, String>, UserRepositoryCustom {
+
 
     Optional<User> findByEmail(String email);
 

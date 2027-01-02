@@ -13,6 +13,9 @@ import org.unipi.adopet.model.embedded.AdopterProfile;
 import org.unipi.adopet.model.embedded.Household;
 import org.unipi.adopet.model.embedded.Housing;
 import org.unipi.adopet.model.embedded.Preferences;
+import org.unipi.adopet.dto.response.AdopterResponse;
+import org.unipi.adopet.dto.response.UserResponse;
+import org.unipi.adopet.model.User;
 
 @Component
 public class UserMapper {
@@ -59,4 +62,17 @@ public class UserMapper {
                 profile.getHoursAwayDaily(),
                 p == null ? null : new PreferencesInput(p.getSpecies(), p.getSizes(), p.getMinAgeMonths(), p.getMaxAgeMonths(), p.getTraits()));
     }
+        public UserResponse toResponse(User user) {
+        return new UserResponse(user.getId(), user.getEmail(), user.getName(), user.getRole(),
+                user.getShelter() == null ? null : user.getShelter().getId(),
+                user.getShelter() == null ? null : user.getShelter().getName(),
+                user.getCreatedAt());
+    }
+
+    public AdopterResponse toAdopterResponse(User user) {
+        AdopterProfile profile = user.getAdopterProfile();
+        return new AdopterResponse(user.getId(), user.getEmail(), user.getName(),
+                profile == null ? null : profile.getCity(), profile != null, user.getCreatedAt());
+    }
+
 }

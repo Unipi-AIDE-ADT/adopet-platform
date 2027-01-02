@@ -214,6 +214,23 @@ public class AnimalRepositoryCustomImpl implements AnimalRepositoryCustom {
         return mongo.find(ids, Animal.class).stream().map(Animal::getId).toList();
     }
 
+    @Override
+    public Map<String, String> findAllStatuses() {
+        Query all = new Query();
+        all.fields().include("_id", "status");
+        return mongo.find(all, Animal.class).stream().collect(Collectors.toMap(Animal::getId, a -> a.getStatus().name()));
+    }
+
+    @Override
+    public List<Document> findShelterCopies() {
+        return mongo.aggregate(Aggregation.newAggregation(
+                                Aggregation.stage("{ $group: { _id: { id: '$shelter._id', name: '$shelter.name' } } }")),
+                        "animals", Document.class).getMappedResults().stream()
+                .map(d -> d.get("_id", Document.class))
+                .toList();
+    }
+
+
 
     /** Cached pages follow the connection string, so an old read is not kept in Redis; later pages are configurable. */
     private void useListPreference(Query query, Pageable pageable) {

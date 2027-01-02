@@ -51,4 +51,10 @@ public interface AnimalRepositoryCustom {
 
     List<String> findIdsByShelter(String shelterId);
 
+    /** Animal id -> status, for every animal. */
+    Map<String, String> findAllStatuses();
+
+    /** Every pair of shelter id ("id") and shelter name ("name") that occurs in the animals. */
+    List<Document> findShelterCopies();
+
 }

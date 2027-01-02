@@ -18,7 +18,7 @@ Adopet uses three databases:
 | [`services/`](services/) | Supporting services, such as the event simulator |
 | [`data-pipeline/`](data-pipeline/) | Collection, cleaning and enrichment of the dataset, and its import |
 | [`db/`](db/) | Database schemas, indexes, constraints, queries and seed data |
-| [`infra/`](infra/) | Local and production infrastructure: containers, replica set, deployment |
+| [`infra/`](infra/) | Temporary databases for the automated tests |
 | [`docs/`](docs/) | Design document, diagrams and user manual |
 
 ## Tech stack

@@ -21,4 +21,12 @@ public interface GraphOutboxRepository extends MongoRepository<GraphOutboxEntry,
     @Query("{ '_id': ?0 }")
     @Update("{ '$set': { 'status': ?1, 'attempts': ?2, 'lastError': ?3 } }")
     void recordFailure(String id, OutboxStatus next, int attempts, String error);
+
+    long countByStatus(OutboxStatus status);
+
+    /** Gives every failed entry another round of attempts. */
+    @Query("{ 'status': 'FAILED' }")
+    @Update("{ '$set': { 'status': 'PENDING', 'attempts': 0 } }")
+    void retryFailed();
+
 }

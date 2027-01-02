@@ -40,4 +40,8 @@ public interface UserRepository extends MongoRepository<User, String>, UserRepos
     @Update("{ '$set': { 'shelter.name': ?1, 'shelter.city': ?2 } }")
     void updateShelterCopies(String shelterId, String name, String city);
 
+    /** Every adopter, with only the id and the saved animals. */
+    @Query(value = "{ 'role': 'ADOPTER' }", fields = "{ 'favorites': 1 }")
+    List<User> findAdoptersWithFavorites();
+
 }

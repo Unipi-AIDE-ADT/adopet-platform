@@ -53,6 +53,7 @@ services:
     environment:
       HOST_IP: ${HOST_IP:?}
       REDIS_PRIMARY_HOST: ${REDIS_PRIMARY_HOST:?}
+      SENTINEL_HOSTS: ${SENTINEL_HOSTS:-}
       REDIS_PASSWORD: ${REDIS_PASSWORD:?}
       REDIS_MAXMEMORY: ${REDIS_MAXMEMORY:-512mb}
     volumes:
